@@ -54,3 +54,11 @@ The example assumes your local Compose database is disposable. CI installs Chrom
 4. After approval, squash merge, verify the linked issue closed and check the milestone. Keep the milestone on the issue to avoid double counting its PR.
 
 For a suspected security problem, contact the club maintainers privately. Avoid public reproduction details or secrets.
+
+## Branch lifecycle
+
+The two persistent branches are `main` and `backup-main`. Each push to main triggers an Action that advances the backup to the exact commit main pointed to before that push. A single push can contain multiple commits. Leave the backup branch untouched. It covers source code only, so keep separate database backups.
+
+Use a short-lived branch for each PR. Once merged into main, the workflow removes the source branch if it belongs to this repository and has no newer commits. Unmerged work stays intact. Routine Dependabot version PRs are paused to reduce branch clutter. Security updates can still open temporary PRs.
+
+To review the previous push, run `git fetch origin` and `git diff origin/backup-main origin/main`. Restore changes through a reviewed PR, preserving main history.

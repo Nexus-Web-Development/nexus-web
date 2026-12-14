@@ -1,0 +1,58 @@
+name: Maintain branches
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+    types: [closed]
+
+permissions:
+  contents: write
+
+jobs:
+  backup:
+    if: github.event_name == 'push' && !github.event.created
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Preserve the previous push to main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIOUS: ${{ github.event.before }}
+        run: |
+          # A push can include several commits. Its before SHA is the old tip.
+          repo="repos/$GITHUB_REPOSITORY/git"
+          current=$(gh api "$repo/ref/heads/main" --jq .object.sha)
+          if [[ "$current" != "$GITHUB_SHA" ]]; then
+            echo "A newer push owns the backup."
+            exit 0
+          fi
+          if gh api "$repo/ref/heads/backup-main" --silent; then
+            gh api -X PATCH "$repo/refs/heads/backup-main" -f sha="$PREVIOUS" -F force=false --silent
+          else
+            gh api -X POST "$repo/refs" -f ref=refs/heads/backup-main -f sha="$PREVIOUS" --silent
+          fi
+
+  cleanup:
+    if: >-
+      github.event_name == 'pull_request' && github.event.pull_request.merged &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.head_ref != 'main' && github.head_ref != 'backup-main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Delete the merged branch only if its tip has not changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.head_ref }}
+          MERGED: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git init -q
+          gh auth setup-git
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          ref="refs/heads/$BRANCH"
+          git check-ref-format "$ref"
+          tip=$(git ls-remote --refs origin "$ref" | cut -f1)
+          if [[ "$tip" == "$MERGED" ]]; then
+            git push --force-with-lease="$ref:$MERGED" origin ":$ref"
+          fi

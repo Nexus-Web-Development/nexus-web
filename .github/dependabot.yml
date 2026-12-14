@@ -1,6 +1,7 @@
 version: 2
 updates:
   - package-ecosystem: npm
+    open-pull-requests-limit: 0
     directory: /frontend
     schedule:
       interval: weekly
@@ -8,6 +9,7 @@ updates:
       frontend:
         patterns: ["*"]
   - package-ecosystem: uv
+    open-pull-requests-limit: 0
     directory: /backend
     schedule:
       interval: weekly
@@ -15,6 +17,7 @@ updates:
       backend:
         patterns: ["*"]
   - package-ecosystem: github-actions
+    open-pull-requests-limit: 0
     directory: /
     schedule:
       interval: weekly

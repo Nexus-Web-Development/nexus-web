@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/logo.svg" width="310" alt="Nexus · Research, Space, Technology">
+<img src="assets/nexus-transparent.svg" width="310" alt="Nexus · Research, Space, Technology">
 
 # Nexus Space-Tech Club
 
