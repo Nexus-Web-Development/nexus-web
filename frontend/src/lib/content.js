@@ -48,6 +48,7 @@ export async function getPageContent(page) {
     return {
       title: content.title ?? fallback.title,
       description: content.description ?? fallback.description,
+      images: content.images ?? [],
       items: Array.isArray(content.items) ? content.items : fallback.items,
     };
   } catch {

@@ -127,3 +127,26 @@ h1 {
     flex-direction: column;
   }
 }
+.content-list li {
+  overflow-wrap: anywhere;
+}
+.content-list .photo-card {
+  width: min(100%, 19rem);
+  padding: 0.75rem;
+  background: #182035;
+  line-height: 1.5;
+}
+.photo-card img {
+  width: 100%;
+  aspect-ratio: 4/3;
+  object-fit: contain;
+  background: #101522;
+  display: block;
+  margin-bottom: 0.8rem;
+  border-radius: 0.35rem;
+}
+.photo-card.team img {
+  aspect-ratio: 1;
+  object-fit: cover;
+  object-position: center 30%;
+}

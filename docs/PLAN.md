@@ -19,7 +19,10 @@ Track completion by closed issues in [GitHub milestones](https://github.com/Nexu
 }
 ```
 
-Titles allow 120 characters and descriptions 3,000. Both are required. Up to 100 nonempty plain-text entries of 500 characters each are supported. An empty list clears entries. Handle 401 for invalid credentials, 404 for unknown pages, 409 for stale edits, 422 for invalid fields and 503 for disabled writes.
+Titles allow 120 characters and descriptions 3,000. Both are required. Up to 100 nonempty plain-text entries of 500 characters each are supported. An empty list clears entries.
+
+For Team, Events and Projects, `images` contains image IDs aligned with the `items` array. An empty array means there are no images. Send a numeric ID to retain an image, a data URL to upload one or `null` to clear it. Only existing IDs from this page are accepted. Use `GET /api/images/{id}` to display the WebP. Saving replaces the list and deletes unused images in the same transaction. Previously downloaded images may remain cached for a day.
+ Handle 401 for invalid credentials, 404 for unknown pages, 409 for stale edits, 422 for invalid fields and 503 for disabled writes.
 
 ## 2. Public pages and structured data
 

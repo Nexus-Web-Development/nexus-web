@@ -71,11 +71,11 @@ Check [database health](http://127.0.0.1:8000/api/health) and [interactive API d
 ## Edit content locally
 
 1. Generate a token with `openssl rand -hex 32`. Set `ADMIN_TOKEN` in `backend/.env` to that value and restart FastAPI. Missing or short tokens disable writes.
-2. Open [the editor](http://localhost:5173/admin), select a page and change the title, description or ordered text entries. Add or remove lines to manage entries.
+2. Open [the editor](http://localhost:5173/admin), select a page and change the title, description or ordered text entries. On Team, Projects and Events, choose **Add entry**, enter a name or caption and select a JPG, PNG or WebP photo up to 10 MB. Use **Replace image** or **Remove image** to update it. Other pages use one text entry per line.
 3. Enter the token and choose **Publish changes**. Open the public page to verify it. Clear the token when done. Unsaved changes are lost when switching pages.
 4. If another editor published first, copy your changes, reload and reconcile them with the latest revision.
 
-This first version supports plain text. Public reads are open and writes require a bearer token. Keep it out of Git, screenshots and Vite variables. Use this setup for development. Individual accounts, structured records and release checks are tracked in [Backend 2](https://github.com/Nexus-Web-Development/nexus-web/milestone/3).
+Published photos are public. Obtain permission before uploading member portraits. Photos are compressed to WebP and stored with the page in PostgreSQL. If a batch is too large, publish a few photos at a time. Public reads are open and writes require a bearer token. Keep it out of Git, screenshots and Vite variables. Use this setup for development. Individual accounts, additional structured fields and release checks are tracked in [Backend 2](https://github.com/Nexus-Web-Development/nexus-web/milestone/3).
 
 ## Review frontend changes
 

@@ -4,11 +4,13 @@ from typing import Annotated
 
 import psycopg
 from dotenv import load_dotenv
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from psycopg.rows import dict_row
 from pydantic import BaseModel, ConfigDict, Field
+
+from images import save_images
 
 load_dotenv()
 app = FastAPI(title="Nexus MUJ")
@@ -27,6 +29,9 @@ class Page(BaseModel):
     description: str = Field(min_length=1, max_length=3000)
     items: list[Annotated[str, Field(min_length=1, max_length=500)]] = Field(
         max_length=100
+    )
+    images: list[int | Annotated[str, Field(max_length=1500000)] | None] = Field(
+        default_factory=list, max_length=100
     )
     version: int = Field(ge=1, le=2147483647)
 
@@ -62,7 +67,8 @@ def health(db: DB):
 @app.get("/api/pages/{slug}", response_model=Page)
 def read_page(slug: str, db: DB):
     page = db.execute(
-        "SELECT title, description, items, version FROM pages WHERE slug = %s", (slug,)
+        "SELECT title, description, items, images, version FROM pages WHERE slug = %s",
+        (slug,),
     ).fetchone()
     if not page:
         raise HTTPException(404, "Unknown page")
@@ -73,15 +79,36 @@ def read_page(slug: str, db: DB):
     "/api/pages/{slug}", dependencies=[Depends(require_editor)], response_model=Page
 )
 def publish_page(slug: str, page: Page, db: DB):
-    updated = db.execute(
-        """
-        UPDATE pages SET title = %s, description = %s, items = %s, version = version + 1
-        WHERE slug = %s AND version = %s
-        RETURNING title, description, items, version
-    """,
-        (page.title, page.description, page.items, slug, page.version),
+    current = db.execute(
+        "SELECT images, version FROM pages WHERE slug=%s FOR UPDATE", (slug,)
     ).fetchone()
-    if not updated:
-        read_page(slug, db)
+    if not current:
+        raise HTTPException(404, "Unknown page")
+    if current["version"] != page.version:
         raise HTTPException(409, "Page changed. Reload before publishing.")
-    return updated
+    images = save_images(db, slug, page.items, page.images, current["images"])
+    return db.execute(
+        """
+        UPDATE pages SET title = %s, description = %s, items = %s, images = %s, version = version + 1
+        WHERE slug = %s
+        RETURNING title, description, items, images, version
+    """,
+        (page.title, page.description, page.items, images, slug),
+    ).fetchone()
+
+
+@app.get("/api/images/{image_id}")
+def read_image(image_id: int, db: DB):
+    row = db.execute(
+        "SELECT content FROM page_images WHERE id=%s", (image_id,)
+    ).fetchone()
+    if not row:
+        raise HTTPException(404, "Image removed")
+    return Response(
+        bytes(row["content"]),
+        media_type="image/webp",
+        headers={
+            "Cache-Control": "public, max-age=86400",
+            "X-Content-Type-Options": "nosniff",
+        },
+    )

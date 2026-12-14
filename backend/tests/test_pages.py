@@ -68,3 +68,41 @@ def test_publish(client):
 def test_validation(client, change):
     page = client.get(URL).json()
     assert client.put(URL, json={**page, **change}, headers=AUTH).status_code == 422
+
+
+def test_image_lifecycle(client):
+    import base64
+    from io import BytesIO
+
+    from PIL import Image
+
+    raw = BytesIO()
+    Image.new("RGB", (16, 16), "blue").save(raw, format="PNG")
+    upload = "data:image/png;base64," + base64.b64encode(raw.getvalue()).decode()
+    data = {**client.get(URL).json(), "items": ["Open day"], "images": [upload]}
+    assert client.put(URL, json=data).status_code == 401
+    saved = client.put(URL, json=data, headers=AUTH).json()
+    path = f"/api/images/{saved['images'][0]}"
+    photo = client.get(path)
+    assert photo.headers["content-type"] == "image/webp"
+    assert Image.open(BytesIO(photo.content)).size == (16, 16)
+    assert client.put(URL, json=data, headers=AUTH).status_code == 409
+    assert (
+        client.put(URL, json={**saved, "images": [None]}, headers=AUTH).status_code
+        == 200
+    )
+    assert client.get(path).status_code == 404
+
+
+@pytest.mark.parametrize(
+    "bad", ["data:image/png;base64,abcd", "https://example.org/photo.png", 8978]
+)
+def test_reject_bad_image(client, bad):
+    data = client.get(URL).json()
+    assert (
+        client.put(
+            URL, json={**data, "items": ["Talk"], "images": [bad]}, headers=AUTH
+        ).status_code
+        == 422
+    )
+    assert client.get(URL).json() == data

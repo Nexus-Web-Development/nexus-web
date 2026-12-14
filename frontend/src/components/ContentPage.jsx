@@ -1,3 +1,4 @@
+import { imageUrl } from "../lib/api.js";
 import { useEffect, useState } from "react";
 import { getPageContent, fallbackContent } from "../lib/content.js";
 
@@ -39,7 +40,21 @@ export default function ContentPage({ page }) {
       {content.items.length > 0 && (
         <ul className="content-list">
           {content.items.map((item, index) => (
-            <li key={index}>{item}</li>
+            <li
+              key={index}
+              className={
+                content.images?.[index] ? "photo-card " + page : undefined
+              }
+            >
+              {content.images?.[index] && (
+                <img
+                  loading="lazy"
+                  src={imageUrl(content.images[index])}
+                  alt=""
+                />
+              )}
+              {item}
+            </li>
           ))}
         </ul>
       )}

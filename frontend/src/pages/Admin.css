@@ -107,3 +107,32 @@
     margin-bottom: 2rem;
   }
 }
+.photos {
+  margin-top: 2rem;
+}
+.photos h2 {
+  font-size: 1.1rem;
+  margin: 0;
+}
+.photos .entry {
+  background: #101522;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  margin: 1rem 0;
+}
+.photos img {
+  max-height: 14rem;
+  max-width: 100%;
+  border-radius: 0.4rem;
+}
+.photos input[type="file"] {
+  font-size: 0.88rem;
+}
+.photos button {
+  color: #a6daff;
+  border: 1px solid #44587e;
+  margin: 0.75rem 0.5rem 0 0;
+}
+.photos [role="alert"] {
+  color: #ffb5b5;
+}

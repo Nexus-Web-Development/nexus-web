@@ -1,3 +1,4 @@
+import PhotoEntries from "./PhotoEntries.jsx";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { pageUrl } from "../lib/api.js";
@@ -51,7 +52,22 @@ function Editor({ slug, token, setToken }) {
   const [page, setPage] = useState(null);
   const [message, report] = useState("");
   const [saving, setSaving] = useState(false);
+  const [rows, setRows] = useState([]);
+  const [processing, setProcessing] = useState(false);
   const url = pageUrl(slug);
+  const supportsPhotos =
+    ["team", "events", "projects"].includes(slug) &&
+    Array.isArray(page?.images);
+  function load(data) {
+    setRows(
+      data.items.map((text, index) => ({
+        key: index,
+        text,
+        photo: data.images?.[index] ?? null,
+      })),
+    );
+    setPage(data);
+  }
   useEffect(() => {
     const controller = new AbortController();
     fetch(url, { signal: controller.signal, cache: "no-store" })
@@ -59,7 +75,7 @@ function Editor({ slug, token, setToken }) {
         if (!response.ok) throw new Error();
         return response.json();
       })
-      .then(setPage)
+      .then(load)
       .catch(() => {
         if (!controller.signal.aborted)
           report("Cannot load content. Check the API and reload.");
@@ -73,11 +89,14 @@ function Editor({ slug, token, setToken }) {
     const data = {
       title: values.get("title"),
       description: values.get("description"),
-      items: values
-        .get("items")
-        .split("\n")
-        .map((line) => line.trim())
-        .filter(Boolean),
+      images: supportsPhotos ? rows.map((row) => row.photo) : undefined,
+      items: supportsPhotos
+        ? rows.map((row) => row.text.trim())
+        : values
+            .get("items")
+            .split("\n")
+            .map((line) => line.trim())
+            .filter(Boolean),
       version: page.version,
     };
     setSaving(true);
@@ -96,13 +115,14 @@ function Editor({ slug, token, setToken }) {
           {
             401: "Check your editor token.",
             409: "Another editor saved first. Copy your changes and reload.",
-            422: "Check required fields and entry limits.",
+            413: "Too much image data. Publish fewer photos at a time.",
+            422: "Check names, formats and entry limits.",
             503: "Editing is disabled on the server.",
           }[response.status] || "Could not publish. Try again.",
         );
         return;
       }
-      setPage(await response.json());
+      load(await response.json());
       report("Published to " + sections[slug] + ".");
     } catch {
       report("Connection lost. Check the public page before retrying.");
@@ -114,7 +134,7 @@ function Editor({ slug, token, setToken }) {
   if (!page) return <p role="status">{message || "Loading…"}</p>;
   return (
     <form onSubmit={publish} onChange={() => report("")}>
-      <fieldset disabled={saving}>
+      <fieldset disabled={saving || processing}>
         <legend>
           {sections[slug]} · Revision {page.version}
         </legend>
@@ -137,18 +157,29 @@ function Editor({ slug, token, setToken }) {
             maxLength={3000}
           />
         </label>
-        <label>
-          Entries
-          <span>
-            One per line, up to 100 entries of 500 characters each. Remove a
-            line to delete an entry.
-          </span>
-          <textarea
-            name="items"
-            rows={6}
-            defaultValue={page.items.join("\n")}
+        {supportsPhotos ? (
+          <PhotoEntries
+            rows={rows}
+            update={(next) => {
+              setRows(next);
+              report("");
+            }}
+            busy={setProcessing}
           />
-        </label>
+        ) : (
+          <label>
+            Entries
+            <span>
+              One per line, up to 100 entries of 500 characters each. Remove a
+              line to delete an entry.
+            </span>
+            <textarea
+              name="items"
+              rows={6}
+              defaultValue={page.items.join("\n")}
+            />
+          </label>
+        )}
         <label>
           Editor token
           <input
@@ -165,7 +196,11 @@ function Editor({ slug, token, setToken }) {
         </span>
         <footer>
           <button type="submit">
-            {saving ? "Publishing…" : "Publish changes"}
+            {processing
+              ? "Preparing image…"
+              : saving
+                ? "Publishing…"
+                : "Publish changes"}
           </button>
           <button type="button" onClick={() => setToken("")}>
             Clear token
