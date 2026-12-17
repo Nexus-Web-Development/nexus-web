@@ -171,9 +171,51 @@ export const fallbackContent = {
     items: [],
   },
   contact: {
-    title: "Contact",
-    description: "Get in touch with the Nexus Space-Tech Club.",
-    items: [],
+    title: "Contact Us",
+    description:
+      "Reach the Nexus Space-Tech Club at Manipal University Jaipur through our verified community channels.",
+    items: [
+      {
+        id: "discord",
+        label: "Community",
+        title: "Discord",
+        handle: "Nexus MUJ Server",
+        description:
+          "Best channel for project proposals, team onboarding, and build questions.",
+        url: "https://discord.gg/wuuAewDnq8",
+        actionLabel: "Join Discord",
+      },
+      {
+        id: "instagram",
+        label: "Announcements",
+        title: "Instagram",
+        handle: "@nexus_muj",
+        description:
+          "Event drops, workshop dates, recaps, and campus desk updates.",
+        url: "https://www.instagram.com/nexus_muj/",
+        actionLabel: "Open Instagram",
+      },
+      {
+        id: "linkedin",
+        label: "Partnerships",
+        title: "LinkedIn",
+        handle: "Nexus Manipal Jaipur",
+        description:
+          "Sponsorships, industry talks, and club alumni connections.",
+        url: "https://www.linkedin.com/company/nexus-manipal-jaipur/home/",
+        actionLabel: "View LinkedIn",
+      },
+      {
+        id: "github",
+        label: "Open Source",
+        title: "GitHub",
+        handle: "Nexus-Web-Development",
+        description:
+          "Explore club repositories, contributor issues, and software builds.",
+        url: "https://github.com/Nexus-Web-Development",
+        actionLabel: "Browse GitHub",
+      },
+    ],
   },
 };
 
