@@ -1,4 +1,7 @@
 import { editingEnabled, pageUrl } from "./api.js";
+import amongUsImg from "../pages/home/assets/events/among-us.webp";
+import sherlockImg from "../pages/home/assets/events/sherlock.webp";
+import upsideDownImg from "../pages/home/assets/events/upside-down-banner.webp";
 export const fallbackContent = {
   home: {
     title: "Nexus · Satellite & Space-Tech Club",
@@ -162,8 +165,53 @@ export const fallbackContent = {
   },
   events: {
     title: "Events",
-    description: "Find workshops, talks, and upcoming club events.",
-    items: [],
+    description:
+      "Campus competitions, technical mysteries, and sessions hosted by Nexus at Manipal University Jaipur. All schedules follow Jaipur time (IST, UTC+05:30).",
+    items: [
+      {
+        id: "techideate-sherlock-2026",
+        kicker: "TechIdeate ’26 × Nexus",
+        title: "Sherlock Holmes: A Tech Mystery",
+        startsAt: "2026-10-10T12:00:00+05:30",
+        endsAt: "2026-10-10T18:00:00+05:30",
+        displayDate: "10 Oct 2026 · 12:00 PM IST",
+        venue: "AB1 lobby, MUJ",
+        prizePool: "₹15,000 prize pool",
+        summary:
+          "Clues, codes and secrets. Teams followed a trail of technical puzzles to close the case in the AB1 lobby.",
+        image: sherlockImg,
+        imageAlt: "Sherlock Holmes: A Tech Mystery event poster",
+      },
+      {
+        id: "techideate-among-us-2026",
+        kicker: "TechIdeate ’26 × Nexus",
+        title: "Among Us: Coded Chaos",
+        startsAt: "2026-10-09T12:00:00+05:30",
+        endsAt: "2026-10-09T18:00:00+05:30",
+        displayDate: "9 Oct 2026 · 12:00 PM – 6:00 PM IST",
+        venue: "AB1 lobby, MUJ",
+        prizePool: "₹15,000 prize pool",
+        summary:
+          "Deceive, discuss, decipher, survive. A full afternoon of social deduction with code at its core.",
+        image: amongUsImg,
+        imageAlt: "Among Us: Coded Chaos event poster",
+      },
+      {
+        id: "into-the-upside-down-2026",
+        kicker: "Nexus Original Event",
+        title: "Into the Upside Down",
+        startsAt: "2026-08-08T10:00:00+05:30",
+        endsAt: "2026-08-08T17:00:00+05:30",
+        displayDate: "8 Aug 2026 · 10:00 AM IST",
+        venue: "AB1 ground floor, MUJ",
+        teamSize: "1–4 members",
+        prizePool: "₹10,000 prize pool",
+        summary:
+          "Teams of one to four raced through AB1 cracking codes and hidden clues to escape before the gate closed.",
+        image: upsideDownImg,
+        imageAlt: "Into the Upside Down event banner",
+      },
+    ],
   },
   team: {
     title: "Team",
