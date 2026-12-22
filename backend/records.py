@@ -1,4 +1,4 @@
-"""Typed details stored next to each event, project and team entry.
+"""Typed details stored next to each structured page entry.
 
 `pages.items` keeps the entry's name or caption. `pages.details` holds one
 record per entry in the same order, so existing text never has to move.
@@ -59,6 +59,12 @@ class Record(BaseModel):
     archived: bool = False
 
 
+class AboutEntry(Record):
+    # Older About pages store their activities as plain text.
+    kind: Literal["activity", "achievement", "goal"] = "activity"
+    summary: Summary | None = None
+
+
 class Event(Record):
     starts_at: When | None = None
     ends_at: When | None = None
@@ -100,7 +106,7 @@ class Member(Record):
     placeholder: bool = False
 
 
-SCHEMAS = {"events": Event, "projects": Project, "team": Member}
+SCHEMAS = {"about": AboutEntry, "events": Event, "projects": Project, "team": Member}
 
 
 def check_details(slug, entries, details, previous):

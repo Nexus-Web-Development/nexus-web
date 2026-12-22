@@ -34,6 +34,23 @@ def test_records_round_trip(client, slug, record):
     assert page["details"] == [record, {}]
 
 
+def test_about_sections_keep_legacy_activities_and_hide_archived_goals(client):
+    items = ["Activities", "First event", "Next project"]
+    details = [
+        {},
+        {"kind": "achievement", "summary": "A campus event."},
+        {"kind": "goal", "archived": True},
+    ]
+    saved = publish(client, "about", items, details)
+    assert saved.is_success
+    assert saved.json()["details"] == details
+    public = client.get("/api/pages/about").json()
+    assert public["items"] == items[:2]
+    assert public["details"] == details[:2]
+    assert publish(client, "about", [], []).is_success
+    assert client.get("/api/pages/about").json()["items"] == []
+
+
 def test_order_is_kept(client):
     details = [{"role": f"Role {i}"} for i in range(4)]
     assert publish(client, "team", list("abcd"), details).status_code == 200
@@ -64,7 +81,7 @@ def test_archived_entries_stay_private_and_recoverable(client):
 
 
 def test_existing_text_needs_no_details(client):
-    for slug in ("events", "projects", "team"):
+    for slug in ("about", "events", "projects", "team"):
         assert publish(client, slug, ["Kept as written"], []).status_code == 200
         page = client.get(f"/api/pages/{slug}").json()
         assert (page["items"], page["details"]) == (["Kept as written"], [])
@@ -81,6 +98,8 @@ def test_times_are_stored_in_jaipur_time(client):
 @pytest.mark.parametrize(
     "slug,record,field",
     [
+        ("about", {"kind": "event"}, "kind"),
+        ("about", {"kind": "goal", "summary": "x" * 1501}, "summary"),
         ("events", {"starts_at": "next Friday"}, "starts_at"),
         ("events", {"starts_at": "2027-02-30"}, "starts_at"),
         ("events", {"starts_at": "2027-01-10T14:00"}, "starts_at"),
