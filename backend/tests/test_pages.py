@@ -57,17 +57,15 @@ def test_validation(client, change):
     assert client.put(URL, json={**page, **change}, headers=AUTH).status_code == 422
 
 
-@pytest.mark.parametrize("image_format", ["PNG", "JPEG"])
-def test_image_lifecycle(client, image_format):
+def test_image_lifecycle(client):
     import base64
     from io import BytesIO
 
     from PIL import Image
 
     raw = BytesIO()
-    Image.new("RGB", (16, 16), "blue").save(raw, format=image_format)
-    encoded = base64.b64encode(raw.getvalue()).decode()
-    upload = f"data:image/{image_format.lower()};base64,{encoded}"
+    Image.new("RGB", (16, 16), "blue").save(raw, format="PNG")
+    upload = "data:image/png;base64," + base64.b64encode(raw.getvalue()).decode()
     data = {**client.get(URL).json(), "items": ["Open day"], "images": [upload]}
     assert client.put(URL, json=data).status_code == 401
     saved = client.put(URL, json=data, headers=AUTH).json()

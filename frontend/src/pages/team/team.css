@@ -94,7 +94,6 @@
   left: 14px;
   color: #fff;
   font-size: 10px;
-  pointer-events: none;
 }
 
 /* Keeps the number readable on a bright photo. */
@@ -104,7 +103,6 @@
   height: 72px;
   content: "";
   background: linear-gradient(rgba(0, 0, 0, 0.6), transparent);
-  pointer-events: none;
 }
 
 .nx-leader h3 {
@@ -165,6 +163,11 @@
 @media (hover: hover) {
   .nx-leader:hover figure {
     border-color: rgba(60, 200, 255, 0.55);
+  }
+
+  .nx-leader:hover img {
+    filter: none;
+    transform: scale(1.03);
   }
 
   .nx-leader:hover ellipse,
@@ -559,144 +562,5 @@
 
   .nx-team-more > div {
     padding-left: 0;
-  }
-}
-
-.nx-page-hero-team .nx-page-title,
-.nx-page-hero-team .nx-page-title em,
-.nx-section:is(.nx-leaders, .nx-crew-section, .nx-committees, .nx-makers)
-  :is(h2, h3),
-.nx-committees .nx-team-row h3 button {
-  font-family: "Chakra Petch", sans-serif;
-  font-style: normal;
-  font-weight: 600;
-}
-
-:is(
-    .nx-page-hero-team,
-    .nx-leaders,
-    .nx-crew-section,
-    .nx-committees,
-    .nx-makers
-  )
-  .nx-kicker
-  > span:first-child {
-  padding: 0;
-  border: 0;
-  white-space: nowrap;
-}
-
-:is(
-    .nx-page-hero-team,
-    .nx-leaders,
-    .nx-crew-section,
-    .nx-committees,
-    .nx-makers
-  )
-  .nx-kicker
-  > span:first-child::after {
-  content: " //";
-}
-
-.nx-page-hero-team .nx-page-title {
-  max-width: none;
-  font-size: clamp(40px, 5vw, 76px);
-  line-height: 0.98;
-  letter-spacing: normal;
-  text-transform: uppercase;
-}
-
-.nx-page-hero-team .nx-page-title em {
-  display: block;
-  color: var(--cyan);
-  font-size: 1.13em;
-  letter-spacing: normal;
-}
-
-.nx-page-hero-team .nx-page-title em::after {
-  content: "";
-  display: inline-block;
-  width: 2.4em;
-  height: 0.25em;
-  margin-left: 0.5em;
-  transform: skew(-40deg);
-  background: repeating-linear-gradient(
-    90deg,
-    currentColor 0 6px,
-    transparent 6px 10px
-  );
-  mask-image: linear-gradient(to right, black, transparent);
-}
-
-.nx-page-hero-team .nx-stop,
-:is(.nx-leaders, .nx-crew-section, .nx-committees, .nx-makers) h2 .nx-dot {
-  display: none;
-}
-
-:is(.nx-leaders, .nx-crew-section, .nx-committees, .nx-makers) h2 {
-  position: relative;
-  padding-left: 1.15em;
-  font-size: clamp(22px, 3.05vw, 46px);
-  line-height: 1.06;
-  letter-spacing: 0.025em;
-  text-transform: uppercase;
-}
-
-:is(.nx-leaders, .nx-crew-section, .nx-committees, .nx-makers) h2::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0.38em;
-  width: 0.21em;
-  height: 1em;
-  background: var(--cyan);
-  transform: skew(-38deg);
-}
-
-.nx-portrait {
-  display: block;
-  position: relative;
-  height: 100%;
-}
-
-/* The colour copy sits on the grey one and grows from the cursor. */
-@property --nx-color-radius {
-  syntax: "<percentage>";
-  inherits: false;
-  initial-value: -5%;
-}
-
-.nx-portrait img:first-child {
-  filter: grayscale(1) brightness(0.92);
-}
-
-.nx-portrait .nx-portrait-color {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  filter: none;
-  opacity: 0;
-  transition: opacity 180ms ease;
-}
-
-.nx-portrait:is(:hover, :active) .nx-portrait-color {
-  opacity: 1;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .nx-portrait .nx-portrait-color {
-    --nx-color-radius: -5%;
-
-    opacity: 1;
-    mask-image: radial-gradient(
-      circle farthest-corner at var(--spot-x, 50%) var(--spot-y, 50%),
-      black calc(var(--nx-color-radius) - 5%),
-      transparent calc(var(--nx-color-radius) + 5%)
-    );
-    transition: --nx-color-radius 720ms ease-in-out;
-  }
-
-  .nx-portrait:is(:hover, :active) .nx-portrait-color {
-    --nx-color-radius: 106%;
   }
 }

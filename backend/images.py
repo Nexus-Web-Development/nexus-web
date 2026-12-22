@@ -16,7 +16,7 @@ def compress_image(data: str) -> bytes:
             raise ValueError
         raw = base64.b64decode(encoded, validate=True)
         with Image.open(BytesIO(raw), formats=["PNG", "JPEG", "WEBP"]) as source:
-            if max(source.size) > 1600 or getattr(source, "is_animated", False):
+            if max(source.size) > 1600 or source.is_animated:
                 raise ValueError
             image = source.convert("RGBA")
             image.thumbnail((1080, 1080))
