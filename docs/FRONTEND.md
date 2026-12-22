@@ -53,6 +53,8 @@ Keep cyan to accents. A page should not have large cyan or blue areas.
 | `--f-mono`    | JetBrains Mono Variable         | Labels, metadata, numbers (`.nx-mono`) |
 | `--f-serif`   | Instrument Serif (incl. italic) | Occasional editorial emphasis only     |
 
+The Team page alone sets its headings in Chakra Petch with a cyan slash instead of the dot (`pages/team/team.css`). Other pages keep the fonts above.
+
 The fonts are installed with `@fontsource` packages, so no third-party font CDN is needed. `SiteLayout` imports them.
 
 | Element      | Size                              | Notes                                                                                        |

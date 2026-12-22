@@ -1,3 +1,4 @@
+import "@fontsource/chakra-petch/latin-600.css";
 import "./team.css";
 import JumpLink from "../../components/JumpLink.jsx";
 import PageHero, { SectionHead } from "../../components/PageHero.jsx";

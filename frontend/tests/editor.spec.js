@@ -271,9 +271,15 @@ test("a listed member gets a new name, role, section and photo", async ({
     1,
   );
   // Everyone else kept their built-in portrait.
-  const portraits = page.locator("main li figure img");
+  const portraits = page.locator("main li figure .nx-portrait");
   await expect(portraits).toHaveCount(18);
-  await expect(portraits.first()).toHaveAttribute("src", /api\/images/);
+  await expect(portraits.first().locator("img").first()).toHaveAttribute(
+    "src",
+    /api\/images/,
+  );
+  // The number and its shade must not block the colour reveal.
+  await card.locator("figure").hover({ position: { x: 24, y: 20 } });
+  await expect(card.locator(".nx-portrait:hover")).toHaveCount(1);
   await expect(page.getByText("stock photos from Pexels")).toBeVisible();
 });
 
