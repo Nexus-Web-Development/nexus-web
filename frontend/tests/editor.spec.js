@@ -137,6 +137,30 @@ for (const [section, form] of Object.entries(forms)) {
   });
 }
 
+test("an empty published About page keeps its sections hidden", async ({
+  page,
+}) => {
+  await page.route("**/api/pages/about", (route) =>
+    route.fulfill({
+      json: {
+        title: "Published introduction",
+        description:
+          "Learn about our club, community, and work in space technology.",
+        version: 2,
+        items: [],
+        images: [],
+        details: [],
+      },
+    }),
+  );
+  await page.goto("/about");
+  await expect(page.locator("h1")).toContainText("Published introduction");
+  await expect(page.locator(".about-contact")).toBeVisible();
+  await expect(
+    page.locator(".about-activities, .about-achievements, .about-goals"),
+  ).toHaveCount(0);
+});
+
 test("manage achievements and goals separately on About Us", async ({
   page,
 }) => {
