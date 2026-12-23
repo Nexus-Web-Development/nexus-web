@@ -3,6 +3,7 @@ import * as THREE from "three";
 import markup from "./markup.html?raw";
 import startEvents from "./eventsScript.js";
 import events from "./eventsData.js";
+import logo from "../home/assets/nexus-wordmark.webp";
 import "./Events.css";
 
 // Gives the script its own timers and listeners, and returns a way to undo them all.
@@ -28,8 +29,16 @@ function createScope(host) {
   const scope = {
     window: wrap(window, { addEventListener: listen(window), THREE }),
     document: wrap(document, { addEventListener: listen(document) }),
-    setTimeout: (fn, ms) => timers.add(window.setTimeout(fn, ms)),
-    setInterval: (fn, ms) => timers.add(window.setInterval(fn, ms)),
+    setTimeout: (fn, ms) => {
+      const id = window.setTimeout(fn, ms);
+      timers.add(id);
+      return id;
+    },
+    setInterval: (fn, ms) => {
+      const id = window.setInterval(fn, ms);
+      timers.add(id);
+      return id;
+    },
     requestAnimationFrame: (fn) =>
       alive ? window.requestAnimationFrame((t) => alive && fn(t)) : 0,
     cancelAnimationFrame: (id) => window.cancelAnimationFrame(id),
@@ -54,7 +63,7 @@ export default function EventsPage() {
 
   useEffect(() => {
     const host = root.current;
-    host.innerHTML = markup;
+    host.innerHTML = markup.replace("./assets/nexus-transparent.svg", logo);
     const { scope, stop } = createScope(host);
 
     // In-page links scroll. A plain #id would be read as a route on GitHub Pages.

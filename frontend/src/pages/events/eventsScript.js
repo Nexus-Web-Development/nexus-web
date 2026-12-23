@@ -10,7 +10,369 @@ export default function startEvents({
   NEXUS_EVENTS,
   THREE,
 }) {
-  document.getElementById("heroInner")?.classList.add("is-revealed");
+  // ---- 0. Fast 2-Constellation + Meteor Shower -> NEXUS Logo Intro (~1.8s) ----
+  (function initConstellationIntro() {
+    const overlay = document.getElementById("introOverlay");
+    const canvas = document.getElementById("constellationCanvas");
+    const logoWrap = document.getElementById("introLogoWrap");
+    const labelEl = document.getElementById("introLabel");
+    const skipBtn = document.getElementById("skipIntroBtn");
+    const heroInner = document.getElementById("heroInner");
+    const revealHero = () => {
+      if (heroInner) heroInner.classList.add("is-revealed");
+    };
+    if (!overlay || !canvas) {
+      revealHero();
+      return;
+    }
+
+    const ctx = canvas.getContext("2d");
+    let vw = 0,
+      vh = 0,
+      radius = 220,
+      rafId = null,
+      finished = false,
+      lastLabelIdx = -1;
+
+    function resize() {
+      vw = window.innerWidth;
+      vh = window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(vw * dpr);
+      canvas.height = Math.floor(vh * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      radius = Math.min(vw, vh) * 0.38;
+    }
+    resize();
+    window.addEventListener("resize", resize);
+
+    const CONSTELLATIONS = [
+      {
+        code: "01 / 02",
+        name: "ORION",
+        coords: "RA 05H 35M",
+        stars: [
+          [-0.42, -0.58, 1.35],
+          [0.36, -0.46, 1.15],
+          [-0.14, 0.1, 1.05],
+          [0, 0.05, 1.15],
+          [0.14, 0, 1.05],
+          [-0.34, 0.6, 1.1],
+          [0.42, 0.56, 1.4],
+        ],
+        edges: [
+          [0, 1],
+          [0, 2],
+          [1, 4],
+          [2, 3],
+          [3, 4],
+          [2, 5],
+          [4, 6],
+          [5, 6],
+        ],
+      },
+      {
+        code: "02 / 02",
+        name: "CASSIOPEIA",
+        coords: "RA 01H 19M",
+        stars: [
+          [-0.72, -0.22, 1.2],
+          [-0.34, 0.28, 1.3],
+          [0.02, -0.1, 1.25],
+          [0.38, 0.3, 1.15],
+          [0.72, -0.26, 1.1],
+        ],
+        edges: [
+          [0, 1],
+          [1, 2],
+          [2, 3],
+          [3, 4],
+        ],
+      },
+    ];
+
+    const bgStars = Array.from({ length: 120 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      r: 0.5 + Math.random(),
+      a: 0.16 + Math.random() * 0.44,
+      phase: Math.random() * Math.PI * 2,
+    }));
+    const introMeteors = [],
+      meteorSparks = [],
+      maxIntroMeteors = vw < 640 ? 5 : 8;
+
+    function spawnIntroMeteor(spread = false) {
+      const fromTop = Math.random() < 0.72,
+        angle = (26 + Math.random() * 16) * (Math.PI / 180),
+        speed = 11 + Math.random() * 10,
+        bright = Math.random() < 0.4;
+      let x, y;
+      if (spread) {
+        x = Math.random() * vw * 1.1;
+        y = Math.random() * vh * 0.65;
+      } else if (fromTop) {
+        x = vw * 0.15 + Math.random() * vw * 1.1;
+        y = -20 - Math.random() * 90;
+      } else {
+        x = vw + 20 + Math.random() * 70;
+        y = Math.random() * vh * 0.6;
+      }
+      introMeteors.push({
+        x,
+        y,
+        vx: -Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        len: bright ? 120 + Math.random() * 90 : 65 + Math.random() * 65,
+        width: bright ? 2.1 : 1.35,
+        life: 0,
+        maxLife: 34 + Math.random() * 24,
+        bright,
+      });
+    }
+    for (let i = 0; i < (vw < 640 ? 3 : 5); i++) spawnIntroMeteor(true);
+
+    const convergeParticles = Array.from({ length: 44 }, (_, i) => ({
+      angle: (i / 44) * Math.PI * 2 + (Math.random() - 0.5) * 0.18,
+      dist: 0.72 + Math.random() * 0.7,
+      size: 1.1 + Math.random() * 1.5,
+      sky: i % 3 === 0,
+    }));
+    const STEP_MS = 420,
+      CONSTELLATION_TOTAL = STEP_MS * CONSTELLATIONS.length,
+      LOGO_HOLD_END = CONSTELLATION_TOTAL + 760,
+      startTime = performance.now();
+    const easeOutCubic = (x) => 1 - Math.pow(1 - x, 3);
+    const easeInOutCubic = (x) =>
+      x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+
+    function updateAndDrawMeteors() {
+      if (introMeteors.length < maxIntroMeteors && Math.random() < 0.15)
+        spawnIntroMeteor(false);
+      ctx.lineCap = "round";
+      for (let i = introMeteors.length - 1; i >= 0; i--) {
+        const m = introMeteors[i];
+        m.x += m.vx;
+        m.y += m.vy;
+        m.life++;
+        const lf = m.life / m.maxLife,
+          alpha =
+            Math.min(m.life / 5, 1) *
+            (lf > 0.6 ? Math.max(0, 1 - (lf - 0.6) / 0.4) : 1);
+        if (m.life >= m.maxLife || m.x < -m.len - 60 || m.y > vh + m.len + 60) {
+          introMeteors.splice(i, 1);
+          continue;
+        }
+        const mag = Math.hypot(m.vx, m.vy) || 1,
+          ux = m.vx / mag,
+          uy = m.vy / mag,
+          tx = m.x - ux * m.len,
+          ty = m.y - uy * m.len;
+        const g = ctx.createLinearGradient(m.x, m.y, tx, ty);
+        g.addColorStop(0, `rgba(255,255,255,${(alpha * 0.96).toFixed(3)})`);
+        g.addColorStop(0.22, `rgba(122,212,255,${(alpha * 0.72).toFixed(3)})`);
+        g.addColorStop(0.55, `rgba(86,194,255,${(alpha * 0.28).toFixed(3)})`);
+        g.addColorStop(1, "rgba(86,194,255,0)");
+        ctx.strokeStyle = g;
+        ctx.lineWidth = m.width;
+        ctx.beginPath();
+        ctx.moveTo(m.x, m.y);
+        ctx.lineTo(tx, ty);
+        ctx.stroke();
+        const hr = m.bright ? 9 : 5.5,
+          hg = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, hr);
+        hg.addColorStop(0, `rgba(255,255,255,${(alpha * 0.95).toFixed(3)})`);
+        hg.addColorStop(0.4, `rgba(122,212,255,${(alpha * 0.45).toFixed(3)})`);
+        hg.addColorStop(1, "rgba(86,194,255,0)");
+        ctx.fillStyle = hg;
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, hr, 0, Math.PI * 2);
+        ctx.fill();
+        if (m.bright && alpha > 0.35 && Math.random() < 0.45) {
+          meteorSparks.push({
+            x: m.x - ux * (4 + Math.random() * 14) + (Math.random() - 0.5) * 3,
+            y: m.y - uy * (4 + Math.random() * 14) + (Math.random() - 0.5) * 3,
+            vx: -ux * 0.6 + (Math.random() - 0.5) * 0.7,
+            vy: -uy * 0.6 + (Math.random() - 0.5) * 0.7,
+            r: 0.7 + Math.random() * 0.9,
+            life: 0,
+            maxLife: 10 + Math.random() * 8,
+          });
+        }
+      }
+      for (let i = meteorSparks.length - 1; i >= 0; i--) {
+        const sp = meteorSparks[i];
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.life++;
+        if (sp.life >= sp.maxLife) {
+          meteorSparks.splice(i, 1);
+          continue;
+        }
+        ctx.fillStyle = `rgba(186,230,253,${((1 - sp.life / sp.maxLife) * 0.72).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function drawStarNode(x, y, size, alpha) {
+      if (alpha <= 0.01) return;
+      const g = ctx.createRadialGradient(x, y, 0, x, y, size * 6.8);
+      g.addColorStop(0, `rgba(122,212,255,${(alpha * 0.88).toFixed(3)})`);
+      g.addColorStop(0.35, `rgba(86,194,255,${(alpha * 0.3).toFixed(3)})`);
+      g.addColorStop(1, "rgba(86,194,255,0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(x, y, size * 6.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = `rgba(255,255,255,${alpha.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(x, y, size * 1.65, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawConstellation(c, localT, cx, cy) {
+      const a =
+        Math.min(localT / 0.16, 1) *
+        (localT > 0.76 ? Math.max(0, 1 - (localT - 0.76) / 0.24) : 1);
+      if (a <= 0.01) return;
+      const sc = 0.94 + easeOutCubic(Math.min(localT, 1)) * 0.08;
+      const pts = c.stars.map(([nx, ny, w]) => ({
+        x: cx + nx * radius * sc,
+        y: cy + ny * radius * sc,
+        w,
+      }));
+      const tp = easeOutCubic(Math.min(localT / 0.55, 1)),
+        te = c.edges.length;
+      ctx.lineCap = "round";
+      for (let i = 0; i < te; i++) {
+        const p = Math.max(
+          0,
+          Math.min((tp - (i / te) * 0.7) / (0.3 + (1 / te) * 0.25), 1),
+        );
+        if (p <= 0) continue;
+        const pA = pts[c.edges[i][0]],
+          pB = pts[c.edges[i][1]],
+          ex = pA.x + (pB.x - pA.x) * p,
+          ey = pA.y + (pB.y - pA.y) * p;
+        ctx.strokeStyle = `rgba(86,194,255,${(0.62 * a).toFixed(3)})`;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(pA.x, pA.y);
+        ctx.lineTo(ex, ey);
+        ctx.stroke();
+        ctx.strokeStyle = `rgba(235,248,255,${(0.38 * a).toFixed(3)})`;
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.moveTo(pA.x, pA.y);
+        ctx.lineTo(ex, ey);
+        ctx.stroke();
+      }
+      for (let i = 0; i < pts.length; i++)
+        drawStarNode(
+          pts[i].x,
+          pts[i].y,
+          pts[i].w * 1.8,
+          Math.max(0, Math.min((localT - (i / pts.length) * 0.22) / 0.16, 1)) *
+            a,
+        );
+    }
+
+    function finishIntro() {
+      if (finished) return;
+      finished = true;
+      overlay.classList.add("is-fading");
+      revealHero();
+      setTimeout(() => {
+        if (rafId) cancelAnimationFrame(rafId);
+        window.removeEventListener("resize", resize);
+        overlay.remove();
+      }, 430);
+    }
+
+    function frame(now) {
+      if (finished) return;
+      const elapsed = Math.max(0, now - startTime),
+        cx = vw * 0.5,
+        cy = vh * 0.47;
+      ctx.clearRect(0, 0, vw, vh);
+      for (const st of bgStars) {
+        ctx.fillStyle = `rgba(235,244,255,${(st.a * (0.55 + 0.45 * Math.sin(now * 0.002 + st.phase))).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(st.x * vw, st.y * vh, st.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      updateAndDrawMeteors();
+      ctx.strokeStyle = "rgba(255,255,255,0.045)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius * 1.04, 0, Math.PI * 2);
+      ctx.stroke();
+
+      if (elapsed < CONSTELLATION_TOTAL + 80) {
+        const idx = Math.min(
+          Math.floor(elapsed / STEP_MS),
+          CONSTELLATIONS.length - 1,
+        );
+        if (idx !== lastLabelIdx && labelEl) {
+          lastLabelIdx = idx;
+          const c = CONSTELLATIONS[idx];
+          labelEl.innerHTML = `<strong>${c.code}</strong> · ${c.name} · ${c.coords}`;
+        }
+        for (let i = 0; i < CONSTELLATIONS.length; i++) {
+          const lt = (elapsed - i * STEP_MS) / STEP_MS;
+          if (lt >= 0 && lt <= 1.05)
+            drawConstellation(CONSTELLATIONS[i], Math.min(lt, 1), cx, cy);
+        }
+      }
+      if (elapsed >= CONSTELLATION_TOTAL - 100) {
+        const lt = Math.min((elapsed - (CONSTELLATION_TOTAL - 100)) / 620, 1),
+          conv = easeInOutCubic(Math.min(lt / 0.55, 1));
+        if (lastLabelIdx !== 99 && labelEl) {
+          lastLabelIdx = 99;
+          labelEl.innerHTML = `<strong>NEXUS</strong> · GROUND STATION LOCKED`;
+        }
+        const pf = lt > 0.52 ? Math.max(0, 1 - (lt - 0.52) / 0.35) : 1;
+        if (pf > 0.01) {
+          for (const p of convergeParticles) {
+            const curR = radius * p.dist * (1 - conv * 0.88),
+              curA = p.angle + conv * 0.55;
+            ctx.fillStyle = p.sky
+              ? `rgba(86,194,255,${(0.88 * pf).toFixed(3)})`
+              : `rgba(255,255,255,${(0.75 * pf).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(
+              cx + Math.cos(curA) * curR,
+              cy + Math.sin(curA) * curR,
+              p.size,
+              0,
+              Math.PI * 2,
+            );
+            ctx.fill();
+          }
+        }
+        const rt = easeOutCubic(Math.min(Math.max((lt - 0.14) / 0.72, 0), 1));
+        if (rt > 0) {
+          ctx.strokeStyle = `rgba(86,194,255,${((1 - rt) * 0.58).toFixed(3)})`;
+          ctx.lineWidth = 1.35;
+          ctx.beginPath();
+          ctx.arc(cx, cy, radius * (0.28 + rt * 0.9), 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        if (lt > 0.18 && logoWrap && !logoWrap.classList.contains("is-visible"))
+          logoWrap.classList.add("is-visible");
+      }
+      if (elapsed < LOGO_HOLD_END) rafId = requestAnimationFrame(frame);
+      else finishIntro();
+    }
+    if (skipBtn) skipBtn.addEventListener("click", finishIntro);
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !finished) finishIntro();
+    });
+    rafId = requestAnimationFrame(frame);
+    setTimeout(finishIntro, LOGO_HOLD_END + 450);
+  })();
 
   // ---- 1. Live IST Clocks ----
   const istClockEl = document.getElementById("istClock"),

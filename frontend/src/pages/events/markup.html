@@ -1,6 +1,55 @@
 <!-- Full-Page Moving Starfield Background -->
 <canvas id="globalStarCanvas" aria-hidden="true"></canvas>
 
+<!-- 1. Fast 2-Constellation + Meteor Shower -> NEXUS Logo Intro -->
+<div class="intro-overlay" id="introOverlay" aria-hidden="true">
+  <canvas id="constellationCanvas"></canvas>
+  <div class="intro-logo-wrap" id="introLogoWrap">
+    <img
+      class="intro-logo-img"
+      src="./assets/nexus-transparent.svg"
+      alt="NEXUS"
+      decoding="sync"
+      fetchpriority="high"
+      onerror="
+        this.style.display = 'none';
+        this.nextElementSibling.style.display = 'inline-flex';
+      "
+    />
+    <span class="intro-logo-fallback">
+      <svg width="68" height="68" viewBox="0 0 36 36" fill="none">
+        <ellipse
+          cx="18"
+          cy="18"
+          rx="15"
+          ry="6.5"
+          transform="rotate(42 18 18)"
+          stroke="#ffffff"
+          stroke-width="1.35"
+          opacity="0.92"
+        />
+        <ellipse
+          cx="18"
+          cy="18"
+          rx="15"
+          ry="6.5"
+          transform="rotate(-42 18 18)"
+          stroke="#56c2ff"
+          stroke-width="1.35"
+          opacity="0.92"
+        />
+        <circle cx="18" cy="18" r="2.2" fill="#ffffff" />
+      </svg>
+      <span>NEXUS</span>
+    </span>
+    <span class="intro-logo-sub">04 · EVENTS // MISSION LOG</span>
+  </div>
+  <div class="intro-label" id="introLabel">
+    <strong>01 / 02</strong> · ORION · RA 05H 35M
+  </div>
+  <button class="skip-intro-btn" id="skipIntroBtn" type="button">Skip →</button>
+</div>
+
 <div id="top">
   <!-- 3. Hero with Crisp Rotating 3D Earth -->
   <div class="hero-shell" id="heroShell">
