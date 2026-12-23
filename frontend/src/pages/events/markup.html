@@ -1,0 +1,676 @@
+<!-- Full-Page Moving Starfield Background -->
+<canvas id="globalStarCanvas" aria-hidden="true"></canvas>
+
+<!-- 1. Fast 2-Constellation + Meteor Shower -> NEXUS Logo Intro -->
+<div class="intro-overlay" id="introOverlay" aria-hidden="true">
+  <canvas id="constellationCanvas"></canvas>
+  <div class="intro-logo-wrap" id="introLogoWrap">
+    <img
+      class="intro-logo-img"
+      src="./assets/nexus-transparent.svg"
+      alt="NEXUS"
+      decoding="sync"
+      fetchpriority="high"
+      onerror="
+        this.style.display = 'none';
+        this.nextElementSibling.style.display = 'inline-flex';
+      "
+    />
+    <span class="intro-logo-fallback">
+      <svg width="68" height="68" viewBox="0 0 36 36" fill="none">
+        <ellipse
+          cx="18"
+          cy="18"
+          rx="15"
+          ry="6.5"
+          transform="rotate(42 18 18)"
+          stroke="#ffffff"
+          stroke-width="1.35"
+          opacity="0.92"
+        />
+        <ellipse
+          cx="18"
+          cy="18"
+          rx="15"
+          ry="6.5"
+          transform="rotate(-42 18 18)"
+          stroke="#56c2ff"
+          stroke-width="1.35"
+          opacity="0.92"
+        />
+        <circle cx="18" cy="18" r="2.2" fill="#ffffff" />
+      </svg>
+      <span>NEXUS</span>
+    </span>
+    <span class="intro-logo-sub">04 · EVENTS // MISSION LOG</span>
+  </div>
+  <div class="intro-label" id="introLabel">
+    <strong>01 / 02</strong> · ORION · RA 05H 35M
+  </div>
+  <button class="skip-intro-btn" id="skipIntroBtn" type="button">Skip →</button>
+</div>
+
+<div id="top">
+  <!-- 3. Hero with Crisp Rotating 3D Earth -->
+  <div class="hero-shell" id="heroShell">
+    <div class="hero-media" aria-hidden="true">
+      <canvas id="starCanvas"></canvas>
+      <canvas id="earth3d"></canvas>
+      <div class="hero-scrim"></div>
+    </div>
+    <div class="telemetry-bar" aria-label="Ground station telemetry">
+      <div class="tele-col">
+        <span class="tele-label">&gt; NEXUS</span
+        ><span class="tele-value">EVENTS</span>
+      </div>
+      <div class="tele-col">
+        <span class="tele-label">MANIPAL UNIVERSITY JAIPUR</span
+        ><span class="tele-value">26.8432° N, 75.5649° E</span>
+      </div>
+      <div class="tele-col">
+        <span class="tele-label">LOCAL TIME · IST</span
+        ><span class="tele-value" id="istClock">--:--:--</span>
+      </div>
+      <div class="tele-col is-right">
+        <span class="tele-label">MISSION LOG</span>
+        <span class="tele-value"
+          ><span class="status-dot" aria-hidden="true"></span
+          ><span id="liveMissionCount">4 UPCOMING</span></span
+        >
+      </div>
+    </div>
+    <section class="hero">
+      <div class="hero-inner" id="heroInner">
+        <div class="eyebrow-row">
+          <span class="eyebrow-box">04</span><span>MISSION LOG</span>
+        </div>
+        <h1>Nexus <em>events.</em></h1>
+        <p class="hero-lead">
+          Flagship hackathons, CubeSat payload builds, and live orbital
+          telemetry nights. Lock onto upcoming launch windows or inspect
+          archived missions.
+        </p>
+        <div class="hero-actions">
+          <a class="pill-btn pill-primary" href="#upcoming-events"
+            >Upcoming events <span aria-hidden="true">→</span></a
+          >
+          <a class="pill-btn pill-outline" href="#orbital-calendar"
+            >Orbital calendar</a
+          >
+        </div>
+      </div>
+    </section>
+    <div class="scene-credit">LOW EARTH ORBIT · NASA BLUE MARBLE TELEMETRY</div>
+  </div>
+
+  <!-- 4. Tilted Kinetic Mission Reel -->
+  <section
+    class="reel-section"
+    id="mission-reel"
+    aria-label="Mission visual showcase"
+  >
+    <div class="reel-viewport">
+      <div class="reel-tilt-frame">
+        <div class="reel-row reel-row--left" id="reelRowTop"></div>
+        <div class="reel-row reel-row--right" id="reelRowBottom"></div>
+      </div>
+    </div>
+    <div class="horizon-divider">
+      <svg
+        class="horizon-arc"
+        viewBox="0 0 1200 60"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="horizonGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#56c2ff" stop-opacity="0" />
+            <stop offset="30%" stop-color="#56c2ff" stop-opacity="0.45" />
+            <stop offset="50%" stop-color="#e0f4ff" stop-opacity="0.95" />
+            <stop offset="70%" stop-color="#56c2ff" stop-opacity="0.45" />
+            <stop offset="100%" stop-color="#56c2ff" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M 0 54 Q 600 -8 1200 54"
+          fill="none"
+          stroke="url(#horizonGlow)"
+          stroke-width="1.6"
+        />
+      </svg>
+      <div class="events-banner-kicker">ORBITAL ARCHIVE &amp; LAUNCH FEED</div>
+      <h2 class="events-banner-title">Mission <em>events.</em></h2>
+      <div class="events-banner-bar">
+        <span>CLICK ANY EVENT POSTER TO OPEN THE FULL MISSION BRIEFING</span>
+        <a class="cal-jump-link" href="#orbital-calendar"
+          >VIEW ORBITAL CALENDAR <span aria-hidden="true">→</span></a
+        >
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Section 04.1: Editorial Mission Control Deck (Upcoming Events) -->
+  <section class="section-wrap" id="upcoming-events">
+    <div class="section-inner">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow-row" style="margin-bottom: 0">
+            <span class="eyebrow-box">04.1</span
+            ><span>NEXT LAUNCH WINDOWS</span>
+          </div>
+          <h2 class="section-title">Upcoming <em>events.</em></h2>
+        </div>
+        <span class="deck-counter-meta" id="deckCounterMeta"
+          >01 / 04 · AUTO-CYCLE ACTIVE</span
+        >
+      </div>
+
+      <div class="mission-deck" id="spotlightCard">
+        <div class="deck-stage" id="deckStage">
+          <div
+            class="deck-stage-bg"
+            id="spotPosterWrap"
+            aria-hidden="true"
+          ></div>
+          <div class="deck-stage-scrim" aria-hidden="true"></div>
+          <div class="deck-watermark" id="spotWatermark" aria-hidden="true">
+            01
+          </div>
+
+          <div class="deck-stage-top">
+            <span class="badge">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span id="spotCode">EVT-01</span> · REGISTRATION OPEN
+            </span>
+            <div class="deck-tminus-pill" aria-label="Launch countdown">
+              <span>T-MINUS</span>
+              <strong
+                ><span id="spotDays">00</span>D :
+                <span id="spotHours">00</span>H : <span id="spotMins">00</span>M
+                : <span id="spotSecs">00</span>S</strong
+              >
+            </div>
+          </div>
+
+          <div class="deck-stage-bottom">
+            <div>
+              <div class="deck-kicker" id="spotFormat">
+                24H FLAGSHIP HACKATHON · UNSTOP
+              </div>
+              <h3 class="spotlight-title" id="spotTitle">Design-A-Thon '27</h3>
+              <p class="spotlight-desc" id="spotSummary"></p>
+            </div>
+
+            <div class="deck-spec-strip">
+              <div class="spec-item">
+                <span>Date &amp; Time</span
+                ><strong id="spotDate">24 Jan 2027 · 09:00 IST</strong>
+              </div>
+              <div class="spec-item">
+                <span>Prize Pool</span
+                ><strong
+                  id="spotPrize"
+                  style="color: var(--sky); font-family: var(--font-mono)"
+                  >₹1,00,000</strong
+                >
+              </div>
+              <div class="spec-item">
+                <span>Ground Venue</span
+                ><strong id="spotVenue">AB1 · Auditorium</strong>
+              </div>
+              <div class="spec-item">
+                <span>Squad Size</span
+                ><strong id="spotSquad">2–4 Members</strong>
+              </div>
+            </div>
+
+            <div class="hero-actions">
+              <a
+                class="pill-btn pill-primary"
+                id="spotRegister"
+                href="#register"
+                >Register now <span aria-hidden="true">→</span></a
+              >
+              <button
+                class="pill-btn pill-outline"
+                type="button"
+                id="spotBriefingBtn"
+              >
+                Open Mission Brief →
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="deck-queue" aria-label="Upcoming launch queue">
+          <div class="deck-queue-head">
+            <span>LAUNCH MANIFEST</span>
+            <button class="queue-toggle-btn" id="deckAutoToggle" type="button">
+              AUTO · ON
+            </button>
+          </div>
+          <div class="deck-auto-progress" aria-hidden="true">
+            <div class="deck-auto-bar" id="deckAutoBar"></div>
+          </div>
+          <div class="deck-queue-list" id="upcomingQueue"></div>
+          <div class="deck-queue-foot">
+            <span id="deckSourceTag">NASA ARCHIVE + NEXUS</span>
+            <span style="color: var(--sky)">5.5S LOOP</span>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Section 04.2: Space-Theme 360° Orbital Mission Calendar -->
+  <section class="section-wrap orbital-cal-section" id="orbital-calendar">
+    <div class="section-inner">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow-row" style="margin-bottom: 0">
+            <span class="eyebrow-box">04.2</span
+            ><span>ORBITAL FLIGHT SCHEDULE</span>
+          </div>
+          <h2 class="section-title">Mission <em>calendar.</em></h2>
+        </div>
+        <div
+          class="year-switcher"
+          role="tablist"
+          aria-label="Select calendar year"
+        >
+          <button class="year-btn active" type="button" data-year="2027">
+            2027 ORBIT
+          </button>
+          <button class="year-btn" type="button" data-year="2026">
+            2026 ARCHIVE
+          </button>
+        </div>
+      </div>
+
+      <div class="orbital-cal-shell">
+        <div class="dial-pane">
+          <div class="dial-stage" id="dialStage">
+            <svg
+              class="orbital-svg"
+              id="orbitalSvg"
+              viewBox="0 0 420 420"
+              role="img"
+              aria-label="Interactive 12-month orbital calendar"
+            ></svg>
+            <div class="dial-center-readout">
+              <span class="dial-center-year" id="dialYear"
+                >2027 · SOLAR ORBIT</span
+              >
+              <div class="dial-center-month" id="dialMonth">January</div>
+              <span class="dial-center-status" id="dialStatus"
+                >01 MISSION LOCKED</span
+              >
+            </div>
+          </div>
+          <div class="dial-controls">
+            <button class="dial-step-btn" id="prevMonthBtn" type="button">
+              ← Prev Orbit
+            </button>
+            <span class="dial-degree" id="dialDegree">LONG 000°</span>
+            <button class="dial-step-btn" id="nextMonthBtn" type="button">
+              Next Orbit →
+            </button>
+          </div>
+        </div>
+
+        <div class="console-pane">
+          <div class="console-header">
+            <h3 class="console-month-title" id="consoleHeading">
+              January <em>2027</em>
+            </h3>
+            <span class="badge" id="consoleBadge">ACTIVE WINDOW</span>
+          </div>
+          <div class="console-cards" id="consoleCards"></div>
+          <div class="active-nodes-wrap">
+            <div class="active-nodes-label" id="activeNodesLabel">
+              ACTIVE LAUNCH NODES · 2027
+            </div>
+            <div class="active-nodes-list" id="activeNodesList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- 8. Massive Outlined NEXUS Footer -->
+
+<!-- 7. Next-Level Mission Briefing Dossier Modal -->
+<div class="dossier-backdrop" id="dossierBackdrop" aria-hidden="true">
+  <div
+    class="dossier-modal"
+    id="dossierModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="dossierTitle"
+  >
+    <span class="hud-corner hud-tl" aria-hidden="true"></span>
+    <span class="hud-corner hud-tr" aria-hidden="true"></span>
+    <span class="hud-corner hud-bl" aria-hidden="true"></span>
+    <span class="hud-corner hud-br" aria-hidden="true"></span>
+    <div class="dossier-scanline" id="dossierScanline" aria-hidden="true"></div>
+
+    <div class="dossier-visual" id="dossierVisual">
+      <div class="dossier-grid-bg" aria-hidden="true"></div>
+      <div class="dossier-hud-top">
+        <div
+          class="visual-mode-switch"
+          role="tablist"
+          aria-label="Visual display mode"
+        >
+          <button
+            class="visual-mode-btn active"
+            type="button"
+            data-vmode="poster"
+          >
+            01 Poster
+          </button>
+          <button class="visual-mode-btn" type="button" data-vmode="holo">
+            02 3D Holo
+          </button>
+        </div>
+        <span class="dossier-status-tag"
+          ><span class="status-dot" aria-hidden="true"></span
+          ><span id="dossierOrbitalStatus">LOCKED</span></span
+        >
+      </div>
+      <div class="dossier-poster-stage" id="dossierPosterStage">
+        <div class="dossier-poster-card" id="dossierPosterCard">
+          <div id="dossierPosterMount" style="width: 100%; height: 100%"></div>
+          <div class="dossier-poster-sheen"></div>
+        </div>
+      </div>
+      <div class="dossier-holo-stage is-hidden" id="dossierHoloStage">
+        <canvas id="dossier3d"></canvas>
+      </div>
+      <div class="dossier-hud-bottom">
+        <span id="dossierHudCoords">26.8432° N, 75.5649° E</span>
+        <div class="dossier-nav-pair">
+          <button class="dossier-mini-btn" id="dossierPrevBtn" type="button">
+            ← Prev
+          </button>
+          <button class="dossier-mini-btn" id="dossierNextBtn" type="button">
+            Next →
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="dossier-body">
+      <div class="dossier-head dossier-stagger">
+        <span class="badge" id="dossierBadge">UPCOMING</span>
+        <button class="dossier-close" id="dossierClose" type="button">
+          ESC · CLOSE ✕
+        </button>
+      </div>
+      <div class="dossier-stagger">
+        <div class="card-code" id="dossierCode">EVT-01</div>
+        <h2
+          class="spotlight-title"
+          id="dossierTitle"
+          style="font-size: clamp(1.5rem, 2.4vw, 2.05rem); margin: 0.3rem 0 0"
+        >
+          Design-A-Thon '27
+        </h2>
+      </div>
+      <div
+        class="brief-tabs dossier-stagger"
+        role="tablist"
+        aria-label="Mission briefing sections"
+      >
+        <button class="brief-tab-btn active" type="button" data-btab="overview">
+          01 Overview
+        </button>
+        <button class="brief-tab-btn" type="button" data-btab="timeline">
+          02 Timeline
+        </button>
+        <button class="brief-tab-btn" type="button" data-btab="intel">
+          03 Intel &amp; Rules
+        </button>
+      </div>
+
+      <div class="brief-panel active dossier-stagger" data-bpanel="overview">
+        <p
+          class="spotlight-desc"
+          id="dossierSummary"
+          style="font-size: 0.9rem"
+        ></p>
+        <div id="dossierCountdownWrap">
+          <div
+            class="tminus-label"
+            id="dossierDateLabel"
+            style="margin-bottom: 0.55rem"
+          >
+            T-MINUS
+          </div>
+          <div class="tminus-grid">
+            <div class="tminus-cell" style="padding: 0.72rem 0.35rem">
+              <strong id="cdDays" style="font-size: 1.2rem">00</strong
+              ><span>Days</span>
+            </div>
+            <div class="tminus-cell" style="padding: 0.72rem 0.35rem">
+              <strong id="cdHours" style="font-size: 1.2rem">00</strong
+              ><span>Hours</span>
+            </div>
+            <div class="tminus-cell" style="padding: 0.72rem 0.35rem">
+              <strong id="cdMins" style="font-size: 1.2rem">00</strong
+              ><span>Min</span>
+            </div>
+            <div class="tminus-cell" style="padding: 0.72rem 0.35rem">
+              <strong id="cdSecs" style="font-size: 1.2rem">00</strong
+              ><span>Sec</span>
+            </div>
+          </div>
+        </div>
+        <div class="dossier-meta-grid">
+          <div class="dossier-meta-cell">
+            <span>Prize Pool / Reward</span
+            ><strong class="is-sky" id="dossierPrize">₹1,00,000</strong>
+          </div>
+          <div class="dossier-meta-cell">
+            <span>Mission Format</span
+            ><strong id="dossierFormat">Flagship Hackathon</strong>
+          </div>
+          <div class="dossier-meta-cell">
+            <span>Ground Venue</span
+            ><strong id="dossierVenue">AB1 · Auditorium</strong>
+          </div>
+          <div class="dossier-meta-cell">
+            <span>Squad Size</span
+            ><strong id="dossierSquad">2–4 Members</strong>
+          </div>
+        </div>
+        <div>
+          <h4 class="brief-subhead">MISSION OBJECTIVES</h4>
+          <ul class="objectives-list" id="dossierObjectives"></ul>
+        </div>
+      </div>
+
+      <div class="brief-panel" data-bpanel="timeline">
+        <div>
+          <h4 class="brief-subhead">FLIGHT PLAN &amp; STAGE CHECKPOINTS</h4>
+          <div class="flight-timeline" id="dossierTimeline"></div>
+        </div>
+      </div>
+
+      <div class="brief-panel" data-bpanel="intel">
+        <div>
+          <h4 class="brief-subhead">PRE-LAUNCH CHECKLIST &amp; RULES</h4>
+          <ul class="objectives-list" id="dossierRules"></ul>
+        </div>
+        <div class="dossier-notes" id="dossierNotes"></div>
+        <div class="dossier-meta-grid">
+          <div class="dossier-meta-cell">
+            <span>Eligibility</span
+            ><strong id="dossierEligibility">All MUJ Branches</strong>
+          </div>
+          <div class="dossier-meta-cell">
+            <span>Mission Control Contact</span
+            ><strong class="is-sky" id="dossierContact"
+              >events@nexusmuj.in</strong
+            >
+          </div>
+        </div>
+      </div>
+
+      <div class="dossier-footer-actions">
+        <a
+          class="pill-btn pill-primary"
+          id="dossierRegister"
+          href="#register"
+          style="padding: 0.72rem 1.4rem; font-size: 0.84rem"
+          >Register now <span aria-hidden="true">→</span></a
+        >
+        <div class="utility-btns">
+          <button class="util-btn" id="dossierIcsBtn" type="button">
+            + Calendar (.ICS)
+          </button>
+          <button class="util-btn" id="dossierCopyBtn" type="button">
+            Copy Link
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 9. In-Page Mission Registration Modal -->
+<div class="reg-backdrop" id="regBackdrop" aria-hidden="true">
+  <div
+    class="reg-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="regHeading"
+  >
+    <div class="reg-head">
+      <div>
+        <span class="badge" id="regEventBadge">EVT-01 · REGISTRATION</span>
+        <h3 class="reg-title" id="regHeading">
+          Mission <em>registration.</em>
+        </h3>
+      </div>
+      <button class="dossier-close" id="regClose" type="button">ESC · ✕</button>
+    </div>
+
+    <form class="reg-form" id="regForm">
+      <div class="reg-grid">
+        <div class="reg-field">
+          <label for="regName">Full Name *</label>
+          <input
+            id="regName"
+            name="name"
+            type="text"
+            placeholder="e.g. Aditya Patel"
+            required
+          />
+        </div>
+        <div class="reg-field">
+          <label for="regNumber">MUJ Registration No. *</label>
+          <input
+            id="regNumber"
+            name="regNo"
+            type="text"
+            placeholder="e.g. 2602052528"
+            required
+          />
+        </div>
+      </div>
+
+      <div class="reg-grid">
+        <div class="reg-field">
+          <label for="regEmail">Email ID *</label>
+          <input
+            id="regEmail"
+            name="email"
+            type="email"
+            placeholder="name@muj.manipal.edu"
+            required
+          />
+        </div>
+        <div class="reg-field">
+          <label for="regPhone">Mobile Number *</label>
+          <input
+            id="regPhone"
+            name="phone"
+            type="tel"
+            pattern="[0-9]{10}"
+            maxlength="10"
+            placeholder="10-digit WhatsApp no."
+            required
+          />
+        </div>
+      </div>
+
+      <div class="reg-grid">
+        <div class="reg-field">
+          <label for="regBranch">Branch &amp; Year *</label>
+          <input
+            id="regBranch"
+            name="branch"
+            type="text"
+            placeholder="e.g. B.Tech CSE · 1st Yr"
+            required
+          />
+        </div>
+        <div class="reg-field">
+          <label for="regTeam">Squad / Team Name (Optional)</label>
+          <input
+            id="regTeam"
+            name="team"
+            type="text"
+            placeholder="Leave blank if solo"
+          />
+        </div>
+      </div>
+
+      <div
+        class="hero-actions"
+        style="margin-top: 0.5rem; justify-content: space-between"
+      >
+        <span
+          style="
+            font-family: var(--font-mono);
+            font-size: 0.64rem;
+            color: var(--muted);
+            letter-spacing: 0.1em;
+          "
+        >
+          INSTANT PASS · NO EXTERNAL REDIRECT
+        </span>
+        <button
+          class="pill-btn pill-primary"
+          type="submit"
+          style="padding: 0.75rem 1.55rem"
+        >
+          Confirm Registration →
+        </button>
+      </div>
+    </form>
+
+    <div class="reg-success" id="regSuccess">
+      <span class="badge"
+        ><span class="status-dot"></span>CLEARANCE GRANTED</span
+      >
+      <h3 class="reg-title" style="margin: 0">
+        You're on the <em>manifest.</em>
+      </h3>
+      <div class="reg-pass-box">
+        <div class="reg-pass-id" id="regPassId">NX-EVT01-4821</div>
+        <div class="reg-pass-meta" id="regPassMeta"></div>
+      </div>
+      <button
+        class="pill-btn pill-outline"
+        id="regDoneBtn"
+        type="button"
+        style="padding: 0.68rem 1.4rem"
+      >
+        Done · Back to Events
+      </button>
+    </div>
+  </div>
+</div>
