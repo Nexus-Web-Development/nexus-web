@@ -11,7 +11,7 @@ Visitors only ever talk to the website's own address. [vercel.json](../frontend/
 1. Create a dedicated free PostgreSQL project in [Neon](https://console.neon.tech/). Choose **Connect** and copy the direct PostgreSQL URL with SSL enabled. Keep it private.
 2. In [Render](https://dashboard.render.com/), choose **New → Blueprint** and connect this repository on main. Review the free plan in [render.yaml](../render.yaml), supply the URL as `DATABASE_URL` and deploy. The startup command migrates the database and seeds the six pages.
 3. Check `/api/health` on the new service. If its address is not the one in [vercel.json](../frontend/vercel.json), change it there.
-4. In Vercel, import this repository and set **Root Directory** to `frontend`. Vercel reads the rest from vercel.json. Name the project `nexusmuj` so the site opens at [nexusmuj.vercel.app](https://nexusmuj.vercel.app).
+4. In Vercel, import this repository and set **Root Directory** to `frontend`. Vercel reads the rest from vercel.json. The project is named `mujnexus`, so the site opens at [mujnexus.vercel.app](https://mujnexus.vercel.app).
 5. Add the site's address to Google sign-in, as described below.
 
 After that, Vercel publishes every push to main and builds a preview for every pull request. A preview reads the live API. Google sign-in does not work on it, because its address is not registered. Render does not deploy by itself: choose **Manual Deploy → Deploy latest commit** after a backend change, before the website that needs it goes live.
@@ -24,13 +24,13 @@ After that, Vercel publishes every push to main and builds a preview for every p
 
 ## Verify publishing
 
-Open [Events](https://nexusmuj.vercel.app/events) and [the editor](https://nexusmuj.vercel.app/admin). Add a temporary entry, publish and switch back to Events. Visible pages check every 30 seconds and refresh when their tab becomes visible. Remove the test entry and sign out.
+Open [Events](https://mujnexus.vercel.app/events) and [the editor](https://mujnexus.vercel.app/admin). Add a temporary entry, publish and switch back to Events. Visible pages check every 30 seconds and refresh when their tab becomes visible. Remove the test entry and sign out.
 
 If the API fails, visitors retain the last loaded content or see starter copy on first load. To undo a bad release, open the last good deployment in Vercel and choose **Instant Rollback**, then revert the change on main. To pause edits on the API, follow [editor recovery](#editor-recovery-and-throttling).
 
 ## Google sign-in and access
 
-1. In [Google Auth Platform](https://console.cloud.google.com/auth/clients), configure branding, support email and an external audience in a club-controlled project. While in testing, add approved accounts as test users where required. Create a Web application client with the authorized JavaScript origin `https://nexusmuj.vercel.app`. Use the origin only. Optionally add `http://localhost:5173` for development. No paid API or client secret is needed.
+1. In [Google Auth Platform](https://console.cloud.google.com/auth/clients), configure branding, support email and an external audience in a club-controlled project. While in testing, add approved accounts as test users where required. Create a Web application client with the authorized JavaScript origin `https://mujnexus.vercel.app`. Use the origin only. Optionally add `http://localhost:5173` for development. No paid API or client secret is needed.
 2. In Render Environment, set `GOOGLE_CLIENT_ID` to the web client ID and `SUPER_ADMIN_EMAIL` to the owner's exact verified Gmail or Google Workspace address. Remove the old ADMIN_TOKEN when deploying the new version. Existing Blueprints require manual values for these variables. Never commit personal addresses, credentials or database URLs.
 3. Deploy the backend and frontend together. Check /api/admin/config returns the expected client ID. Sign in as the owner, then open **Access & logs**. Add a Google email, select a role and save. Share the editor link directly. No invitation email is sent.
 4. Admins can publish all pages. Editors can publish selected pages. Viewers can preview only. Only the owner can change membership or review the last 100 sign-ins, sign-outs, grants, removals and page revisions. The log records the actor and target, without storing full page snapshots. The owner cannot be removed from this panel.

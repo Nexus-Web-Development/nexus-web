@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Only the current `main` branch is supported. It is what runs on [the website](https://nexusmuj.vercel.app) and the hosted API. Fixes are not backported to older commits.
+Only the current `main` branch is supported. It is what runs on [the website](https://mujnexus.vercel.app) and the hosted API. Fixes are not backported to older commits.
 
 ## Reporting a vulnerability
 

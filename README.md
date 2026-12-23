@@ -8,22 +8,22 @@
 
 Fly over our campus, track the space station from Jaipur, meet the team and find the next event.
 
-<a href="https://nexusmuj.vercel.app"><img src="https://img.shields.io/badge/%F0%9F%9B%B0%EF%B8%8F%20Visit%20the%20website%20%E2%86%92-36C5F0?style=for-the-badge" height="46" alt="Visit the website"></a>
+<a href="https://mujnexus.vercel.app"><img src="https://img.shields.io/badge/%F0%9F%9B%B0%EF%B8%8F%20Visit%20the%20website%20%E2%86%92-36C5F0?style=for-the-badge" height="46" alt="Visit the website"></a>
 
-[nexusmuj.vercel.app](https://nexusmuj.vercel.app)
+[mujnexus.vercel.app](https://mujnexus.vercel.app)
 
 [![CI](https://github.com/Nexus-Web-Development/nexus-web/actions/workflows/ci.yml/badge.svg)](https://github.com/Nexus-Web-Development/nexus-web/actions/workflows/ci.yml)
 ![React 18](https://img.shields.io/badge/React_18-101522?logo=react)
 ![three.js](https://img.shields.io/badge/three.js-101522?logo=threedotjs)
-[![Vercel](https://img.shields.io/badge/Vercel-101522?logo=vercel)](https://nexusmuj.vercel.app)
+[![Vercel](https://img.shields.io/badge/Vercel-101522?logo=vercel)](https://mujnexus.vercel.app)
 ![Vite 8](https://img.shields.io/badge/Vite_8-101522?logo=vite)
 ![FastAPI](https://img.shields.io/badge/FastAPI-101522?logo=fastapi)
 ![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL_17-101522?logo=postgresql&logoColor=68caff)
 [![MIT license](https://img.shields.io/badge/License-MIT-101522)](LICENSE)
 
-[**Home**](https://nexusmuj.vercel.app) · [**About Us**](https://nexusmuj.vercel.app/about) · [**Team**](https://nexusmuj.vercel.app/team) · [**Events**](https://nexusmuj.vercel.app/events) · [**Projects**](https://nexusmuj.vercel.app/projects) · [**Contact**](https://nexusmuj.vercel.app/contact)
+[**Home**](https://mujnexus.vercel.app) · [**About Us**](https://mujnexus.vercel.app/about) · [**Team**](https://mujnexus.vercel.app/team) · [**Events**](https://mujnexus.vercel.app/events) · [**Projects**](https://mujnexus.vercel.app/projects) · [**Contact**](https://mujnexus.vercel.app/contact)
 
-<a href="https://nexusmuj.vercel.app"><img src="assets/hero.gif" width="800" alt="The Nexus home page: a satellite above the NEXUS logo, which lights up under the pointer, with Earth on the horizon"></a>
+<a href="https://mujnexus.vercel.app"><img src="assets/hero.gif" width="800" alt="The Nexus home page: a satellite above the NEXUS logo, which lights up under the pointer, with Earth on the horizon"></a>
 
 </div>
 
@@ -58,16 +58,16 @@ A torch follows your pointer over the next event's poster, and a small padlock p
 
 <table>
 <tr>
-<td width="50%" valign="top"><a href="https://nexusmuj.vercel.app"><img src="assets/page-home.webp" alt="The Home page: a satellite above the NEXUS logo and Earth"></a><br><b><a href="https://nexusmuj.vercel.app">Home</a></b><br>The campus flight, a live space station globe, club news and the next event.</td>
-<td width="50%" valign="top"><a href="https://nexusmuj.vercel.app/about"><img src="assets/page-about.webp" alt="The About Us page: students around the lit NEXUS sign"></a><br><b><a href="https://nexusmuj.vercel.app/about">About Us</a></b><br>What the club does, what it has achieved and where it is heading.</td>
+<td width="50%" valign="top"><a href="https://mujnexus.vercel.app"><img src="assets/page-home.webp" alt="The Home page: a satellite above the NEXUS logo and Earth"></a><br><b><a href="https://mujnexus.vercel.app">Home</a></b><br>The campus flight, a live space station globe, club news and the next event.</td>
+<td width="50%" valign="top"><a href="https://mujnexus.vercel.app/about"><img src="assets/page-about.webp" alt="The About Us page: students around the lit NEXUS sign"></a><br><b><a href="https://mujnexus.vercel.app/about">About Us</a></b><br>What the club does, what it has achieved and where it is heading.</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="https://nexusmuj.vercel.app/team"><img src="assets/page-team.webp" alt="The Team page: a leaning wall of club photos"></a><br><b><a href="https://nexusmuj.vercel.app/team">Team</a></b><br>Leadership, the crew, and every committee as a satellite above Earth.</td>
-<td width="50%" valign="top"><a href="https://nexusmuj.vercel.app/events"><img src="assets/page-events.webp" alt="The Events page: slanted strips of event clips and a poster"></a><br><b><a href="https://nexusmuj.vercel.app/events">Events</a></b><br>What is next, clips and photos from past events, and a flight path of the college year.</td>
+<td width="50%" valign="top"><a href="https://mujnexus.vercel.app/team"><img src="assets/page-team.webp" alt="The Team page: a leaning wall of club photos"></a><br><b><a href="https://mujnexus.vercel.app/team">Team</a></b><br>Leadership, the crew, and every committee as a satellite above Earth.</td>
+<td width="50%" valign="top"><a href="https://mujnexus.vercel.app/events"><img src="assets/page-events.webp" alt="The Events page: slanted strips of event clips and a poster"></a><br><b><a href="https://mujnexus.vercel.app/events">Events</a></b><br>What is next, clips and photos from past events, and a flight path of the college year.</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="https://nexusmuj.vercel.app/projects"><img src="assets/page-projects.webp" alt="The Projects page: a small satellite before flight"></a><br><b><a href="https://nexusmuj.vercel.app/projects">Projects</a></b><br>What members build, and how to pitch an idea.</td>
-<td width="50%" valign="top"><a href="https://nexusmuj.vercel.app/contact"><img src="assets/page-contact.webp" alt="The Contact page: the lit NEXUS sign over a wet floor"></a><br><b><a href="https://nexusmuj.vercel.app/contact">Contact Us</a></b><br>Every club channel, a message form and common questions.</td>
+<td width="50%" valign="top"><a href="https://mujnexus.vercel.app/projects"><img src="assets/page-projects.webp" alt="The Projects page: a small satellite before flight"></a><br><b><a href="https://mujnexus.vercel.app/projects">Projects</a></b><br>What members build, and how to pitch an idea.</td>
+<td width="50%" valign="top"><a href="https://mujnexus.vercel.app/contact"><img src="assets/page-contact.webp" alt="The Contact page: the lit NEXUS sign over a wet floor"></a><br><b><a href="https://mujnexus.vercel.app/contact">Contact Us</a></b><br>Every club channel, a message form and common questions.</td>
 </tr>
 </table>
 
@@ -77,7 +77,7 @@ Every page works on phones, by keyboard and with reduced motion. Where 3D is not
 
 ## Update the site without code
 
-[Sign in to the editor](https://nexusmuj.vercel.app/admin) with an approved Google account. Events, projects and team members each have their own form with photos, dates and links. Events also take clips and a puzzle. If two people edit the same page, the second is warned before anything is overwritten.
+[Sign in to the editor](https://mujnexus.vercel.app/admin) with an approved Google account. Events, projects and team members each have their own form with photos, dates and links. Events also take clips and a puzzle. If two people edit the same page, the second is warned before anything is overwritten.
 
 <div align="center">
 <img src="assets/editor.webp" width="720" alt="The page editor with an event open: name, start and end, venue, registration link, summary and poster">
