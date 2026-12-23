@@ -105,6 +105,43 @@ try {
     await slow.close();
   }
 
+  // Empty database rows, at any revision, still show the built-in copy.
+  for (const [slug, title, description, entry] of [
+    [
+      "events",
+      "Events",
+      "Find workshops, talks, and upcoming club events.",
+      "Sherlock Holmes",
+    ],
+    [
+      "projects",
+      "Projects",
+      "Explore the projects and missions our members are working on.",
+      "Built to leave the ground",
+    ],
+  ]) {
+    const api = "**/api/pages/" + slug;
+    await page.route(api, (route) =>
+      route.fulfill({
+        json: {
+          title,
+          description,
+          items: [],
+          images: [],
+          details: [],
+          version: 3,
+        },
+      }),
+    );
+    const answered = page.waitForResponse(api);
+    await page.goto(root + slug);
+    await answered;
+    // Give the answer time to replace the starting copy before looking.
+    await page.waitForTimeout(500);
+    await expect(page.locator("main")).toContainText(entry);
+    await page.unroute(api);
+  }
+
   await page.goto(root + "missions");
   await expect(page).toHaveURL(root + "projects");
   await page.goto(root + "no-such-page");
