@@ -2,8 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import JumpLink from "../../components/JumpLink.jsx";
 import PageHero, { SectionHead } from "../../components/PageHero.jsx";
-import { entriesOf } from "../../lib/content.js";
+import { entriesOf, forPhone } from "../../lib/content.js";
 import { slugOf, sortEvents } from "../../lib/events.js";
+import { usePhone } from "../../lib/phone.js";
 import { usePageContent } from "../../lib/usePageContent.js";
 import Clip from "../../components/Clip.jsx";
 import globe from "../home/assets/earth/globe-still.webp";
@@ -84,22 +85,27 @@ function PadIsClear({ latest }) {
 }
 
 export default function EventsPage() {
-  const { content, ready } = usePageContent("events");
+  // Wait briefly for the published events, then show the built-in ones.
+  const { content, ready } = usePageContent("events", 400);
+  const phone = usePhone();
   const now = useNow();
   const [search, setSearch] = useSearchParams();
   const [still, setStill] = useState(false);
-  const { upcoming, past, undated } = sortEvents(entriesOf(content), now);
+  const events = useMemo(() => {
+    const entries = entriesOf(content);
+    return phone ? entries.map(forPhone) : entries;
+  }, [content, phone]);
+  const { upcoming, past, undated } = sortEvents(events, now);
   const dated = [...past].reverse().concat(upcoming);
   const all = [...upcoming, ...past, ...undated];
   // Built once per publish. The clock above must not restart the ring.
   const { panels, frames } = useMemo(() => {
-    const events = entriesOf(content);
     const { upcoming, past, undated } = sortEvents(events, Date.now());
     return {
-      panels: heroPanels(upcoming, past),
-      frames: ringFrames([...past, ...upcoming, ...undated]),
+      panels: heroPanels(upcoming, past, phone),
+      frames: ringFrames([...past, ...upcoming, ...undated], phone),
     };
-  }, [content]);
+  }, [events, phone]);
 
   // The open briefing lives in the address, so it can be shared and Back
   // closes it.
@@ -202,7 +208,7 @@ export default function EventsPage() {
           </div>
           <div data-reveal>
             <OrbitRing
-              key={content.version ?? 0}
+              key={`${content.version ?? 0}-${phone}`}
               frames={frames}
               label="Pictures from Nexus events"
               still={still}

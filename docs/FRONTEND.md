@@ -139,6 +139,8 @@ An event works with a name alone. Its poster, clip, photos, date, puzzle and lin
 
 The starting events in `lib/content.js` use clips cut from the club's own Instagram reels, without their music. Keep a bundled clip silent, under 10 seconds, at most 960 px on its long side and below 700 KB.
 
+**Phones get pictures, not clips.** `Clip` draws its poster on phones and tablets, and a clip downloads only when the visitor chooses it in a briefing (`onPhone`). `usePhone()` in `lib/phone.js` decides. Use it to give phones a lighter copy of any image above about 150 KB.
+
 **The header and footer are shared.** A page never renders its own, and never styles `.nx-header`, `.nx-footer` or anything inside them. `tests/shell.mjs` compares them on every page, on phone and desktop, and fails if their text, links or look differ.
 
 Every public page renders inside [`SiteLayout`](../frontend/src/components/SiteLayout.jsx). It supplies Home's header, footer, fonts, tokens, skip link, page title and entrance animation. The page itself only renders sections.
@@ -173,7 +175,7 @@ export default function ExamplePage() {
 
 - Add the page to `pages` in `pages/home/data.js` and a lazy route in `App.jsx`, so visitors only download pages they open.
 - Link within a page with `JumpLink`. It moves keyboard focus too, and leaves the address alone.
-- Read editor content with `usePageContent(slug)` and `entriesOf(content)`. Wait for `ready` before drawing a list, so old content does not flash.
+- Read editor content with `usePageContent(slug)` and `entriesOf(content)`. Wait for `ready` before drawing a list, so old content does not flash, and hold the space with `.nx-page-wait` so nothing jumps. A returning visitor sees the content of the last visit at once, then any update.
 - Put styles in one CSS file per page and prefix its classes. Colours and sizes come from the tokens.
 - Give an empty list a real section (`.nx-empty`) that tells visitors what to do next.
 - Never change `className` through React state on a `data-reveal` element. The animation adds a class of its own.
@@ -212,6 +214,7 @@ export default function ExamplePage() {
 
 Today the shared bundle is about 69 KB of gzip JS and 13 KB of gzip CSS. Home adds 17 KB of gzip JS, plus three.js when its globe comes near and another 51 KB for the campus flight. Every other page adds 7 KB or less, apart from the Team constellation, which also loads three.js when scrolled to. A new page should add no more than about 15 KB of gzip JS and 15 KB of CSS.
 
+- Give every inline SVG a width and a height in CSS. Safari stretches one without a size across its container, and Chrome does not show the problem
 - No new runtime dependencies for effects that CSS or a small component can do
 - Animations use `transform` and `opacity`; pause canvas loops off-screen (IntersectionObserver) and in hidden tabs
 - Cap canvas pixel ratio at 2 and set a pixel budget; use `createPace` (`pages/home/lib/pace.js`) to lower it on slow devices

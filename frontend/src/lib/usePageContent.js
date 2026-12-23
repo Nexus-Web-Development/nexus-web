@@ -1,23 +1,36 @@
 import { useEffect, useState } from "react";
-import { fallbackContent, getPageContent } from "./content.js";
+import {
+  fallbackContent,
+  getPageContent,
+  rememberedContent,
+} from "./content.js";
 
 const loaded = new Map();
+const fields = ["title", "description", "items", "images", "details"];
+const text = (content) =>
+  JSON.stringify(fields.map((field) => content[field] ?? []));
 
-/**
- * The page's content, kept fresh while the tab is visible. `ready` is false
- * until the first answer (or failure), so pages can avoid flashing old lists.
- */
-export function usePageContent(page) {
-  const [state, setState] = useState(() => ({
+function begin(page) {
+  if (!loaded.has(page)) {
+    const known = rememberedContent(page);
+    if (known) loaded.set(page, known);
+  }
+  return {
     content: loaded.get(page) ?? fallbackContent[page],
     ready: loaded.has(page),
-  }));
+  };
+}
+
+/**
+ * The page's content, kept fresh while the tab is visible. It opens with the
+ * content of the last visit. On a first visit `ready` stays false until the
+ * API answers or `patience` runs out, so a page can avoid flashing old lists.
+ */
+export function usePageContent(page, patience = 2500) {
+  const [state, setState] = useState(() => begin(page));
 
   useEffect(() => {
-    setState({
-      content: loaded.get(page) ?? fallbackContent[page],
-      ready: loaded.has(page),
-    });
+    setState(begin(page));
 
     let active = true;
     let pending = false;
@@ -27,17 +40,26 @@ export function usePageContent(page) {
       const result = await getPageContent(page);
       pending = false;
       if (!active) return;
-      if (result) loaded.set(page, result);
-      setState((current) => ({
-        content: result ?? current.content,
-        ready: true,
-      }));
+      setState((current) => {
+        // The same content keeps its identity, so nothing on the page restarts.
+        const content =
+          result && text(result) !== text(current.content)
+            ? result
+            : current.content;
+        if (result) loaded.set(page, content);
+        return content === current.content && current.ready
+          ? current
+          : { content, ready: true };
+      });
     }
     refresh(true);
     // A sleeping API can take a minute. Show the starting copy long before.
-    const patience = setTimeout(
-      () => setState((current) => ({ ...current, ready: true })),
-      2500,
+    const wait = setTimeout(
+      () =>
+        setState((current) =>
+          current.ready ? current : { ...current, ready: true },
+        ),
+      patience,
     );
     const onVisibility = () => refresh(false);
     document.addEventListener("visibilitychange", onVisibility);
@@ -46,11 +68,11 @@ export function usePageContent(page) {
       : null;
     return () => {
       active = false;
-      clearTimeout(patience);
+      clearTimeout(wait);
       clearInterval(timer);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [page]);
+  }, [page, patience]);
 
   return state;
 }

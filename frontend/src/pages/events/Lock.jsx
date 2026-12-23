@@ -61,20 +61,20 @@ export default function Lock({ event, open, onOpen }) {
   }
   return (
     <section
-      className={"nx-lock" + (open ? " is-open" : "")}
+      className={"nx-padlock" + (open ? " is-open" : "")}
       aria-label="Puzzle"
     >
-      <svg className="nx-lock-icon" viewBox="0 0 32 36" aria-hidden="true">
-        <path className="nx-lock-shackle" d="M8 17V10a8 8 0 0 1 16 0v7" />
+      <svg className="nx-padlock-icon" viewBox="0 0 32 36" aria-hidden="true">
+        <path className="nx-padlock-shackle" d="M8 17V10a8 8 0 0 1 16 0v7" />
         <rect x="4" y="16" width="24" height="18" rx="3" />
         <path d="M16 23v5" />
       </svg>
-      <div className="nx-lock-text" aria-live="polite">
+      <div className="nx-padlock-text" aria-live="polite">
         <p className="nx-mono">{open ? "Unlocked" : "Crack the lock"}</p>
         <p>{open ? reward || "You cracked it." : clue}</p>
       </div>
       {!open && (
-        <div className="nx-lock-wheels" role="group" aria-label="Code">
+        <div className="nx-padlock-wheels" role="group" aria-label="Code">
           {digits.map((value, index) => (
             <Wheel
               key={index}

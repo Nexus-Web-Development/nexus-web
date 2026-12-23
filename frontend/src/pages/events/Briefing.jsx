@@ -1,16 +1,19 @@
 import { useEffect, useRef, useState } from "react";
 import Clip from "../../components/Clip.jsx";
+import { usePhone } from "../../lib/phone.js";
 import { mediaOf } from "./moments.js";
 import { EventLinks, Facts, Poster } from "./parts.jsx";
 
 /** The event's poster, clip and photos, one at a time. */
 function Viewer({ event }) {
   const media = mediaOf(event);
+  const phone = usePhone();
   // A clip says the most about an event, so it goes first when there is one.
+  // Phones start on a picture and load the clip only when it is chosen.
   const [index, setIndex] = useState(() =>
     Math.max(
       0,
-      media.findIndex(({ video }) => video),
+      media.findIndex(({ video }) => Boolean(video) !== phone),
     ),
   );
   const shown = media[index];
@@ -22,6 +25,7 @@ function Viewer({ event }) {
             className="nx-brief-clip"
             src={shown.video}
             poster={shown.src}
+            onPhone
           />
         ) : (
           <Poster event={{ ...event, image: shown?.src }} />
