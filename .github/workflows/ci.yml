@@ -80,14 +80,15 @@ jobs:
           npx playwright install --with-deps chromium
           ADMIN_TOKEN=$(openssl rand -hex 32) npm test
 
-      - name: Test the built site and capture mobile and desktop previews
+      - name: Build and serve the site for the next steps
         working-directory: frontend
         run: |
           npm run build
-          (exec npx vite preview --host 127.0.0.1 --port 4173 --strictPort) &
-          trap 'kill $(jobs -p)' EXIT
+          npx vite preview --host 127.0.0.1 --port 4173 --strictPort &
           curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:4173/ > /dev/null
-          node tests/pages.mjs
+      - name: Test every page and capture mobile and desktop previews
+        working-directory: frontend
+        run: node tests/pages.mjs
       - name: Save PR screenshots
         if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@v7
@@ -101,8 +102,6 @@ jobs:
         run: |
           export ADMIN_TOKEN=$(openssl rand -hex 32)
           (cd ../backend && exec .venv/bin/uvicorn main:app --port 8000) &
-          (exec npx vite preview --host 127.0.0.1 --port 4174 --strictPort) &
           trap 'kill $(jobs -p)' EXIT
           curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8000/api/health
-          curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:4174/ > /dev/null
-          SITE_URL=http://127.0.0.1:4174/ node tests/live.mjs
+          node tests/live.mjs
