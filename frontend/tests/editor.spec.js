@@ -137,6 +137,91 @@ for (const [section, form] of Object.entries(forms)) {
   });
 }
 
+test("an empty published About page keeps its sections hidden", async ({
+  page,
+}) => {
+  await page.route("**/api/pages/about", (route) =>
+    route.fulfill({
+      json: {
+        title: "Published introduction",
+        description:
+          "Learn about our club, community, and work in space technology.",
+        version: 2,
+        items: [],
+        images: [],
+        details: [],
+      },
+    }),
+  );
+  await page.goto("/about");
+  await expect(page.locator("h1")).toContainText("Published introduction");
+  await expect(page.locator(".about-contact")).toBeVisible();
+  await expect(
+    page.locator(".about-activities, .about-achievements, .about-goals"),
+  ).toHaveCount(0);
+});
+
+test("manage achievements and goals separately on About Us", async ({
+  page,
+}) => {
+  test.skip(!process.env.ADMIN_TOKEN, "Use a disposable migrated database");
+  const section = "About Us";
+  await openEditor(page, section);
+  const achievements = page.getByRole("region", { name: "Achievements" });
+  const goals = page.getByRole("region", { name: "Our goals" });
+  const achievement = achievements.locator(".entry").last();
+  const goal = goals.locator(".entry").last();
+  await achievements.getByRole("button", { name: "+ Add achievement" }).click();
+  await achievement.getByLabel("Achievement title").fill("Test milestone");
+  await achievement.getByLabel("Summary").fill("A completed activity");
+  await goals.getByRole("button", { name: "+ Add goal" }).click();
+  await goal.getByLabel("Goal title").fill("Test goal");
+  await goal.getByLabel("Summary").fill("A future activity");
+  await publish(page, section);
+
+  const visitor = await page.context().newPage();
+  await visitor.goto("/about");
+  const past = visitor.getByRole("region", { name: "Achievements" });
+  const future = visitor.getByRole("region", { name: "Our goals" });
+  await expect(past).toContainText("A completed activity");
+  await expect(future).toContainText("A future activity");
+  await expect(past).not.toContainText("Test goal");
+  for (const width of [375, 835, 1440]) {
+    await visitor.setViewportSize({ width, height: 800 });
+    const first = await past.boundingBox();
+    const second = await future.boundingBox();
+    expect(second.y).toBeGreaterThanOrEqual(first.y + first.height - 1);
+    expect(await visitor.locator("html").evaluate((el) => el.scrollWidth)).toBe(
+      width,
+    );
+  }
+
+  await openEditor(page, section);
+  await achievement.locator(".entry-toggle").click();
+  await expect(achievement.getByLabel("Summary")).toHaveValue(
+    "A completed activity",
+  );
+  await achievement.getByRole("button", { name: "Archive" }).click();
+  await goal.locator(".entry-toggle").click();
+  await goal.getByLabel("Goal title").fill("Updated goal");
+  await publish(page, section);
+  await visitor.reload();
+  await expect(future).toContainText("Updated goal");
+  await expect(visitor.getByText("Test milestone")).toHaveCount(0);
+  await visitor
+    .getByRole("region", { name: "Contact us" })
+    .getByRole("link", { name: "Contact us" })
+    .click();
+  await expect(visitor).toHaveURL(/\/contact$/);
+  await expect(visitor.locator(".nx-page-hero-contact")).toBeVisible();
+
+  for (const row of [achievement, goal]) {
+    page.once("dialog", (dialog) => dialog.accept());
+    await row.getByRole("button", { name: "Delete entry" }).click();
+  }
+  await publish(page, section);
+});
+
 test("publish, archive and delete a typed event", async ({ page }) => {
   test.skip(!process.env.ADMIN_TOKEN, "Use a disposable migrated database");
   // The Events page is not built yet (#5), so check what visitors can read.

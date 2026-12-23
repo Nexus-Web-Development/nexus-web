@@ -5,6 +5,18 @@ import { preparePhoto } from "../../lib/photo.js";
 
 /** Names, limits and choices match backend/records.py. */
 export const collections = {
+  about: {
+    fields: [{ name: "summary", label: "Summary", type: "long", max: 1500 }],
+    groups: [
+      { noun: "activity", title: "Activity", heading: "What we do" },
+      {
+        noun: "achievement",
+        title: "Achievement title",
+        heading: "Achievements",
+      },
+      { noun: "goal", title: "Goal title", heading: "Our goals" },
+    ],
+  },
   events: {
     noun: "event",
     title: "Event name",
@@ -61,6 +73,7 @@ export const collections = {
 /** Drop blanks so the API stores only what was filled in. */
 export function toDetails(slug, row) {
   const details = {};
+  if (slug === "about" && row.details.kind) details.kind = row.details.kind;
   for (const { name, type } of collections[slug].fields) {
     const value = row.details[name];
     if (type === "links") {
@@ -197,8 +210,19 @@ function Field({ field, value, onChange }) {
   );
 }
 
-function Entry({ slug, row, index, total, open, problem, actions, busy }) {
-  const { fields, title, noun } = collections[slug];
+function Entry({
+  slug,
+  group,
+  row,
+  index,
+  total,
+  open,
+  problem,
+  actions,
+  busy,
+}) {
+  const { fields } = collections[slug];
+  const { title, noun } = group ?? collections[slug];
   const [error, setError] = useState("");
   const name = row.text.trim() || "New " + noun;
   const archived = Boolean(row.details.archived);
@@ -299,41 +323,43 @@ function Entry({ slug, row, index, total, open, problem, actions, busy }) {
             onChange={(value) => edit(field.name, value)}
           />
         ))}
-        <div className="entry-photo wide">
-          {row.photo && (
-            <img src={imageUrl(row.photo)} alt={"Photo for " + name} />
-          )}
-          <label>
-            {row.photo ? "Replace photo" : "Add photo"}
-            <span>
-              {row.details.placeholder
-                ? "This is a stock photo. Replace it with the member’s own."
-                : slug === "team"
-                  ? "Cropped to a 4:5 portrait. Ask the person before you publish it."
-                  : "JPG, PNG or WebP, up to 10 MB."}
-            </span>
-            <input
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              onChange={(event) => choose(event.target)}
-            />
-          </label>
-          {row.photo && (
-            <button
-              type="button"
-              onClick={() =>
-                actions.edit({
-                  ...row,
-                  photo: null,
-                  details: { ...row.details, placeholder: undefined },
-                })
-              }
-            >
-              Remove photo
-            </button>
-          )}
-          {error && <p role="alert">{error}</p>}
-        </div>
+        {slug !== "about" && (
+          <div className="entry-photo wide">
+            {row.photo && (
+              <img src={imageUrl(row.photo)} alt={"Photo for " + name} />
+            )}
+            <label>
+              {row.photo ? "Replace photo" : "Add photo"}
+              <span>
+                {row.details.placeholder
+                  ? "This is a stock photo. Replace it with the member’s own."
+                  : slug === "team"
+                    ? "Cropped to a 4:5 portrait. Ask the person before you publish it."
+                    : "JPG, PNG or WebP, up to 10 MB."}
+              </span>
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={(event) => choose(event.target)}
+              />
+            </label>
+            {row.photo && (
+              <button
+                type="button"
+                onClick={() =>
+                  actions.edit({
+                    ...row,
+                    photo: null,
+                    details: { ...row.details, placeholder: undefined },
+                  })
+                }
+              >
+                Remove photo
+              </button>
+            )}
+            {error && <p role="alert">{error}</p>}
+          </div>
+        )}
         <div className="entry-end wide">
           <button type="button" onClick={() => edit("archived", !archived)}>
             {archived ? "Restore to page" : "Archive"}
@@ -359,8 +385,27 @@ function Entry({ slug, row, index, total, open, problem, actions, busy }) {
   );
 }
 
-export default function Records({ slug, rows, update, busy, problem }) {
-  const { noun, hint } = collections[slug];
+export default function Records(props) {
+  const { groups } = collections[props.slug];
+  if (!groups) return <RecordList {...props} />;
+  return (
+    <>
+      <p>
+        Select an entry to edit it. Archive it to hide it from the page.
+        Sections with no visible entries stay hidden.
+      </p>
+      {groups.map((group) => (
+        <RecordList key={group.noun} {...props} group={group} />
+      ))}
+    </>
+  );
+}
+
+function RecordList({ slug, rows, update, busy, problem, group }) {
+  const { noun, hint, heading } = group ?? collections[slug];
+  const entries = group
+    ? rows.filter((row) => (row.details.kind ?? "activity") === noun)
+    : rows;
   const [open, setOpen] = useState(() => new Set());
   const list = useRef(null);
   const focus = useRef(null);
@@ -391,9 +436,12 @@ export default function Records({ slug, rows, update, busy, problem }) {
   }
   function move(index, step) {
     const next = [...rows];
-    next.splice(index + step, 0, next.splice(index, 1)[0]);
+    // Swap neighbours in this section, keeping the other sections in place.
+    const from = rows.indexOf(entries[index]);
+    const to = rows.indexOf(entries[index + step]);
+    [next[from], next[to]] = [next[to], next[from]];
     focus.current = {
-      key: rows[index].key,
+      key: entries[index].key,
       direction: step < 0 ? "up" : "down",
     };
     update(next);
@@ -402,24 +450,29 @@ export default function Records({ slug, rows, update, busy, problem }) {
     const key = crypto.randomUUID();
     show(key);
     focus.current = { key, direction: "name" };
-    update([...rows, { key, text: "", photo: null, details: {} }]);
+    const details = group ? { kind: noun } : {};
+    update([...rows, { key, text: "", photo: null, details }]);
   }
 
   return (
-    <section className="records" aria-label="Entries">
+    <section className="records" aria-label={heading ?? "Entries"}>
       <h2>
-        {rows.length} {noun}
-        {rows.length === 1 ? "" : "s"}
+        {heading ?? `${rows.length} ${noun}${rows.length === 1 ? "" : "s"}`}
       </h2>
-      <span>{hint} Archived entries stay here and leave the public page.</span>
+      {!group && (
+        <span>
+          {hint} Archived entries stay here and leave the public page.
+        </span>
+      )}
       <ol ref={list}>
-        {rows.map((row, index) => (
+        {entries.map((row, index) => (
           <Entry
             key={row.key}
             slug={slug}
+            group={group}
             row={row}
             index={index}
-            total={rows.length}
+            total={entries.length}
             open={open.has(row.key)}
             problem={problem?.key === row.key ? problem : null}
             busy={busy}

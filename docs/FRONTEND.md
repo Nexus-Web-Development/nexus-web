@@ -116,7 +116,9 @@ Home's `Ticker` shows the updates that editors write as plain text. It picks art
 
 ### Building another page
 
-About Us and Events currently have only the header and footer. Build them in `AboutPage.jsx` and `EventsPage.jsx`, and keep all their files in `pages/about/` and `pages/events/`.
+About Us lives in `pages/about/`. In the editor, choose **About Us** to manage **What we do**, **Achievements** and **Our goals**. Each list has its own order. An entry without a `kind` is an activity, so older text entries still appear under **What we do**. A section disappears when its last entry is archived or deleted.
+
+Events currently has only the header and footer. Build it in `EventsPage.jsx` and keep its files in `pages/events/`.
 
 **The header and footer are locked.** A page never renders its own, and never styles `.nx-header`, `.nx-footer` or anything inside them. Two checks hold this in place:
 

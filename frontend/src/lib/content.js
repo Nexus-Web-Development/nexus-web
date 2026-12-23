@@ -123,12 +123,53 @@ export const fallbackContent = {
   about: {
     title: "About Nexus",
     description:
-      "We are the satellite and space-tech chapter of Manipal University Jaipur. We want space to feel less like something you watch and more like something you work on.",
-    items: [
-      "Run original events, from treasure hunts to code-driven mysteries",
-      "Explore satellites, ground stations and the data they send back",
-      "Meet students who like the same questions you do",
-    ],
+      "At Manipal University Jaipur, we bring students together to learn how satellites reach orbit, send signals home and observe Earth.",
+    ...collection([
+      [
+        "We explore how a satellite fits its power, radio and control systems into a small frame.",
+        {},
+      ],
+      [
+        "We study how ground stations receive signals from orbit and how to read satellite images.",
+        {},
+      ],
+      [
+        "We design coding challenges and puzzle hunts that get teams working together across campus.",
+        {},
+      ],
+      [
+        "Into the Upside Down",
+        {
+          kind: "achievement",
+          summary:
+            "On 8 August 2026, teams raced through AB1 to crack codes and find the clues we hid for our campus treasure hunt.",
+        },
+      ],
+      [
+        "TechIdeate ’26",
+        {
+          kind: "achievement",
+          summary:
+            "We hosted Coded Chaos on 9 October and Sherlock Holmes the next day. Teams used code and deduction to solve both challenges.",
+        },
+      ],
+      [
+        "Learn by building",
+        {
+          kind: "goal",
+          summary:
+            "Help students connect what they learn in class to the code and circuits that power a satellite.",
+        },
+      ],
+      [
+        "Track a satellite together",
+        {
+          kind: "goal",
+          summary:
+            "Work in teams to predict when a satellite will pass overhead and learn how a ground station receives its signal.",
+        },
+      ],
+    ]),
   },
   projects: {
     title: "Built to leave the ground",
@@ -156,10 +197,12 @@ export const fallbackContent = {
   },
 };
 
-/** Descriptions seeded by the first migration, before anyone edits a page. */
+/** Descriptions seeded by the first migration, before anyone edits a page.
+ * About uses revision 1 alone. An editor can archive every entry and keep
+ * the original description, leaving an intentionally empty public page.
+ */
 const seeds = {
   home: "Welcome to Nexus, the space-tech community at Manipal University Jaipur.",
-  about: "Learn about our club, community, and work in space technology.",
   projects: "Explore the projects and missions our members are working on.",
   events: "Find workshops, talks, and upcoming club events.",
   team: "Meet the people building and supporting the Nexus community.",

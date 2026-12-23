@@ -193,9 +193,10 @@ function Editor({ slug, token, unsaved, readonly }) {
         ...(structured
           ? {
               items: rows.map((row) => row.text.trim()),
-              images: await Promise.all(
-                rows.map((row) => uploadable(row.photo)),
-              ),
+              images:
+                slug === "about"
+                  ? []
+                  : await Promise.all(rows.map((row) => uploadable(row.photo))),
               details: rows.map((row) => toDetails(slug, row)),
             }
           : {

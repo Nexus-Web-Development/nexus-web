@@ -1,0 +1,206 @@
+.about {
+  overflow-wrap: anywhere;
+}
+
+.about .nx-page-photo {
+  width: 100%;
+  /* Leave the illuminated Nexus sign to the right of the page title. */
+  object-position: 29vw 45%;
+  opacity: 0.94;
+  mask-image:
+    linear-gradient(90deg, transparent 29%, #000 66%),
+    linear-gradient(transparent 13%, #000 36% 66%, transparent);
+}
+
+.about .nx-page-lede {
+  max-width: min(42ch, 46%);
+  color: #e3e3ea;
+  white-space: pre-line;
+}
+
+.about .nx-page-hud a:hover {
+  color: var(--cyan);
+}
+
+.about .nx-section {
+  padding-block: clamp(72px, 8vw, 128px);
+}
+
+.about-layout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: clamp(40px, 7vw, 120px);
+}
+
+.about-copy h2 {
+  font-size: clamp(2.4rem, 5.3vw, 4.9rem);
+  margin-bottom: clamp(32px, 3.4vw, 56px);
+}
+
+.about-copy h3 {
+  font-size: clamp(1.3rem, 2vw, 1.85rem);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+
+.about-copy p,
+.about-copy ul {
+  max-width: 49ch;
+  font-size: clamp(1rem, 1.28vw, 1.15rem);
+  color: #c9c9d0;
+  white-space: pre-line;
+}
+
+.about-copy li {
+  display: flex;
+  align-items: baseline;
+  gap: clamp(16px, 1.7vw, 28px);
+}
+
+.about-copy li + li {
+  border-top: 1px solid var(--line2);
+  padding-top: 24px;
+  margin-top: 24px;
+}
+
+.about-copy li p {
+  margin-top: 10px;
+}
+
+.about-copy li .nx-mono {
+  color: var(--cyan);
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.about-copy ul li::before {
+  content: "";
+  flex: 0 0 7px;
+  height: 7px;
+  background: var(--cyan);
+  transform: rotate(45deg);
+}
+
+.about-copy .nx-link,
+.about-copy .nx-btn {
+  margin-top: 32px;
+  align-items: center;
+  min-height: 44px;
+}
+
+.about-achievements,
+.about-contact {
+  background: var(--bg2);
+  border-block: 1px solid var(--line);
+}
+
+.about-achievements .about-photos,
+.about-contact .about-photos {
+  grid-area: 1 / 1;
+}
+
+.about-photos {
+  display: grid;
+  grid-template-columns: 1fr;
+  isolation: isolate;
+}
+
+.about-photos img {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+/* A smaller candid overlaps the corner of the wider event photo. */
+.about-photos img:first-child:not(:only-child) {
+  width: 88%;
+  aspect-ratio: 4 / 3;
+}
+
+.about-photos img + img {
+  width: 48%;
+  aspect-ratio: 5 / 4;
+  justify-self: end;
+  margin-top: -22%;
+  box-shadow: 0 0 0 clamp(6px, 0.7vw, 12px) var(--photo-frame, var(--bg));
+}
+
+.about-achievements {
+  --photo-frame: var(--bg2);
+}
+
+.about-contact .about-photos img {
+  aspect-ratio: 4 / 3;
+}
+
+@media (max-width: 960px) {
+  .about-layout {
+    gap: 36px;
+  }
+
+  .about-copy h2 {
+    font-size: 5.3vw;
+  }
+
+  .about-photos img:only-child {
+    aspect-ratio: 1;
+  }
+}
+
+@media (max-width: 760px) {
+  .about .nx-page-hero {
+    gap: clamp(148px, 36vw, 230px);
+  }
+
+  .about .nx-page-photo {
+    height: 430px;
+    object-position: 36% center;
+    mask-image: linear-gradient(transparent 22%, #000 40% 50%, transparent 83%);
+  }
+
+  .about .nx-page-lede {
+    max-width: 42ch;
+  }
+
+  .about .nx-btn {
+    padding: 13px 16px;
+    font-size: 14px;
+  }
+
+  .about .nx-section {
+    padding-block: 60px;
+  }
+
+  .about-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .about-copy h2 {
+    font-size: clamp(2.15rem, 10vw, 3.75rem);
+  }
+
+  .about .about-photos {
+    grid-area: auto;
+  }
+
+  .about-photos img:only-child {
+    aspect-ratio: 3 / 2;
+  }
+
+  .about-photos img:first-child:not(:only-child) {
+    aspect-ratio: 3 / 2;
+  }
+}
+
+@media (max-width: 360px) {
+  .about .nx-actions {
+    gap: 8px;
+  }
+
+  .about .nx-actions .nx-btn {
+    padding-inline: 10px;
+  }
+}
