@@ -9,8 +9,7 @@
     "preview": "vite preview",
     "lint": "eslint . --max-warnings=0",
     "format:check": "prettier --check src tests *.js",
-    "test": "playwright test",
-    "build:pages": "vite build --mode pages --base /nexus-web/ --outDir dist/pages/nexus-web"
+    "test": "playwright test"
   },
   "dependencies": {
     "@fontsource-variable/jetbrains-mono": "^5.3.1",

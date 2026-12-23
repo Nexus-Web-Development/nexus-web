@@ -173,7 +173,7 @@ export default function ExamplePage() {
 ```
 
 - Add the page to `pages` in `pages/home/data.js` and a lazy route in `App.jsx`, so visitors only download pages they open.
-- Link within a page with `JumpLink`. A plain `href="#id"` opens Home on GitHub Pages, because routes live in the hash there.
+- Link within a page with `JumpLink`. It moves keyboard focus too, and leaves the address alone.
 - Read editor content with `usePageContent(slug)` and `entriesOf(content)`. Wait for `ready` before drawing a list, so old content does not flash.
 - Put styles in one CSS file per page and prefix its classes. Colours and sizes come from the tokens.
 - Give an empty list a real section (`.nx-empty`) that tells visitors what to do next.
@@ -216,7 +216,7 @@ Today the shared bundle is about 69 KB of gzip JS and 13 KB of gzip CSS. Home ad
 - No new runtime dependencies for effects that CSS or a small component can do
 - Animations use `transform` and `opacity`; pause canvas loops off-screen (IntersectionObserver) and in hidden tabs
 - Cap canvas pixel ratio at 2 and set a pixel budget; use `createPace` (`pages/home/lib/pace.js`) to lower it on slow devices
-- Do not call the API on an interval unless `VITE_API_URL` is set (see `usePageContent`)
+- Only `usePageContent` calls the API on an interval, every 30 seconds on a visible tab of the built site
 
 ## Before you open a PR
 
@@ -224,5 +224,5 @@ Today the shared bundle is about 69 KB of gzip JS and 13 KB of gzip CSS. Home ad
 2. Tab through the page; every control is reachable and visible.
 3. Turn on reduced motion in the OS and reload.
 4. Block the API (stop the backend) and confirm the fallback copy renders.
-5. Run the frontend checks from [CONTRIBUTING.md](../CONTRIBUTING.md) and `node tests/pages.mjs` against `npm run build:pages`.
+5. Run the frontend checks from [CONTRIBUTING.md](../CONTRIBUTING.md) and `node tests/pages.mjs` against `npm run build` and `npx vite preview --port 4173`.
 6. Attach desktop and mobile screenshots to the PR and list image sources and licences.

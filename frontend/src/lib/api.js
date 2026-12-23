@@ -1,13 +1,11 @@
-export const origin = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
-export const editingEnabled =
-  import.meta.env.MODE !== "pages" || Boolean(origin);
-export const pageUrl = (slug) => origin + "/api/pages/" + slug;
+/* The API answers on the site's own address: see vercel.json and vite.config.js. */
+export const pageUrl = (slug) => "/api/pages/" + slug;
 
 export const imageUrl = (id) =>
-  typeof id === "number" ? origin + "/api/images/" + id : id;
+  typeof id === "number" ? "/api/images/" + id : id;
 
 /** Clips and extra photos: an uploaded id, a new file, or a bundled address. */
 export const mediaUrl = (media) =>
   typeof media === "number"
-    ? origin + "/api/media/" + media
+    ? "/api/media/" + media
     : (media?.url ?? media ?? null);

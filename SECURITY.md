@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Only the current `main` branch is supported. It is what runs on [GitHub Pages](https://nexus-web-development.github.io/nexus-web/) and the hosted API. Fixes are not backported to older commits.
+Only the current `main` branch is supported. It is what runs on [the website](https://nexusmuj.vercel.app) and the hosted API. Fixes are not backported to older commits.
 
 ## Reporting a vulnerability
 
@@ -39,7 +39,7 @@ In scope:
 
 Out of scope:
 
-- third-party services themselves (GitHub, Render, Neon, Google)
+- third-party services themselves (GitHub, Vercel, Render, Neon, Google)
 - denial of service against the free hosting tiers
 - reports from automated scanners without a demonstrated impact
 - social engineering of club members

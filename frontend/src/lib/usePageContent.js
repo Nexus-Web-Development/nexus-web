@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { editingEnabled } from "./api.js";
 import { fallbackContent, getPageContent } from "./content.js";
 
 const loaded = new Map();
@@ -11,7 +10,7 @@ const loaded = new Map();
 export function usePageContent(page) {
   const [state, setState] = useState(() => ({
     content: loaded.get(page) ?? fallbackContent[page],
-    ready: !editingEnabled || loaded.has(page),
+    ready: loaded.has(page),
   }));
 
   useEffect(() => {
@@ -36,9 +35,7 @@ export function usePageContent(page) {
       2500,
     );
     document.addEventListener("visibilitychange", refresh);
-    const timer = import.meta.env.VITE_API_URL
-      ? setInterval(refresh, 30000)
-      : null;
+    const timer = import.meta.env.PROD ? setInterval(refresh, 30000) : null;
     return () => {
       active = false;
       clearTimeout(patience);

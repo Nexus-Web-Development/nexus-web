@@ -1,4 +1,4 @@
-import { editingEnabled, imageUrl, mediaUrl, pageUrl } from "./api.js";
+import { imageUrl, mediaUrl, pageUrl } from "./api.js";
 import escapeRoom from "../pages/events/assets/escape-room.webp";
 import amongUs from "../pages/home/assets/events/among-us.webp";
 import designAThon from "../pages/home/assets/events/design-a-thon.webp";
@@ -273,7 +273,6 @@ export function entriesOf({ items, images = [], details = [] }) {
 
 export async function getPageContent(page) {
   if (!fallbackContent[page]) throw new Error(`Unknown page: ${page}`);
-  if (!editingEnabled) return fallbackContent[page];
 
   try {
     const response = await fetch(pageUrl(page), { cache: "no-store" });

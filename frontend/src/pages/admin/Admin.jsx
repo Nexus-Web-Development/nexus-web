@@ -6,7 +6,7 @@ import "@fontsource-variable/space-grotesk";
 import "@fontsource-variable/jetbrains-mono";
 import "../home/home.css";
 import "./Admin.css";
-import { origin, pageUrl } from "../../lib/api.js";
+import { pageUrl } from "../../lib/api.js";
 import { withStarter } from "../../lib/content.js";
 import { uploadable } from "../../lib/photo.js";
 import { forgetUploads, uploadMedia } from "../../lib/upload.js";
@@ -154,7 +154,7 @@ function Editor({ slug, token, unsaved, readonly }) {
   useEffect(() => {
     const controller = new AbortController();
     // The public page leaves archived entries out. Load the full one.
-    fetch(origin + "/api/admin/pages/" + slug, {
+    fetch("/api/admin/pages/" + slug, {
       signal: controller.signal,
       cache: "no-store",
       headers: { Authorization: "Bearer " + token },

@@ -7,7 +7,6 @@ import {
   useNavigationType,
 } from "react-router-dom";
 import SiteLayout from "./components/SiteLayout.jsx";
-import { editingEnabled } from "./lib/api.js";
 
 const Home = lazy(() => import("./pages/home/HomePage.jsx"));
 const About = lazy(() => import("./pages/about/AboutPage.jsx"));
@@ -32,7 +31,7 @@ export default function App() {
     <Suspense fallback={null}>
       <ScrollToTop />
       <Routes>
-        {editingEnabled && <Route path="/admin" element={<Admin />} />}
+        <Route path="/admin" element={<Admin />} />
         <Route path="/missions" element={<Navigate to="/projects" replace />} />
         {/* Home brings its own header and footer. */}
         <Route path="/" element={<Home />} />
