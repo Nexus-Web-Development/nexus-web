@@ -10,16 +10,20 @@ export async function preparePhoto(file, portrait) {
     throw new Error("Unsupported photo");
   const photo = await createImageBitmap(file);
   const canvas = document.createElement("canvas");
-  const width = portrait
-    ? Math.min(photo.width, photo.height * 0.8)
-    : photo.width;
-  const height = portrait ? Math.min(photo.height, width / 0.8) : photo.height;
-  const scale = Math.min(1, 1200 / Math.max(width, height));
-  canvas.width = Math.max(1, Math.round(width * scale));
-  canvas.height = Math.max(1, Math.round(height * scale));
-  canvas
-    .getContext("2d")
-    .drawImage(
+  let data;
+  try {
+    const width = portrait
+      ? Math.min(photo.width, photo.height * 0.8)
+      : photo.width;
+    const height = portrait
+      ? Math.min(photo.height, width / 0.8)
+      : photo.height;
+    const scale = Math.min(1, 1200 / Math.max(width, height));
+    canvas.width = Math.max(1, Math.round(width * scale));
+    canvas.height = Math.max(1, Math.round(height * scale));
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Canvas unavailable");
+    ctx.drawImage(
       photo,
       (photo.width - width) / 2,
       (photo.height - height) * (portrait ? 0.2 : 0.5),
@@ -30,16 +34,21 @@ export async function preparePhoto(file, portrait) {
       canvas.width,
       canvas.height,
     );
-  photo.close();
-  const data = canvas.toDataURL("image/webp", 0.86);
+    data = canvas.toDataURL("image/webp", 0.86);
+    if (!data.startsWith("data:image/webp")) {
+      data = canvas.toDataURL("image/jpeg", 0.86);
+    }
+  } finally {
+    photo.close();
+  }
   if (data.length > 1500000) throw new Error("Photo too large");
   return data;
 }
 
 /** Built-in posters live in the site bundle. Upload them on first publish. */
-export async function uploadable(photo) {
+export async function uploadable(photo, portrait = false) {
   if (typeof photo !== "string" || photo.startsWith("data:")) return photo;
   const response = await fetch(photo);
   if (!response.ok) throw new Error("Cannot read the built-in photo");
-  return preparePhoto(await response.blob(), false);
+  return preparePhoto(await response.blob(), portrait);
 }

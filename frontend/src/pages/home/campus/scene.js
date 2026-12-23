@@ -397,7 +397,11 @@ function buildSymbol(power) {
 }
 
 /** Lets the page answer between two slow steps. */
-const breathe = () => new Promise((done) => setTimeout(done));
+const breathe = () =>
+  new Promise((done) => {
+    if (document.hidden) setTimeout(done, 0);
+    else requestAnimationFrame(() => setTimeout(done, 0));
+  });
 
 /**
  * host: the element the canvas fills.
@@ -764,16 +768,31 @@ export async function createCampus({
       made.gates.dome.swing(over(p, 0.822, 0.876));
     }
 
+    const labelShown = places.map(() => false);
     function placeLabels() {
       const shown = over(p, 0.15, 0.195) * (1 - over(p, 0.235, 0.265));
-      for (const { element, x, y, z } of places) {
+      for (let i = 0; i < places.length; i++) {
+        const { element, x, y, z } = places[i];
         if (!element) continue;
+        if (shown <= 0.02) {
+          if (labelShown[i]) {
+            labelShown[i] = false;
+            element.style.opacity = 0;
+          }
+          continue;
+        }
         spot.set(x, y, z).project(camera);
-        const seen =
-          shown > 0.02 && Math.abs(spot.x) < 0.94 && Math.abs(spot.y) < 0.8;
-        element.style.opacity = seen ? shown : 0;
-        if (seen)
-          element.style.transform = `translate(${((spot.x + 1) / 2) * wide}px, ${((1 - spot.y) / 2) * high}px)`;
+        const seen = Math.abs(spot.x) < 0.94 && Math.abs(spot.y) < 0.8;
+        if (!seen) {
+          if (labelShown[i]) {
+            labelShown[i] = false;
+            element.style.opacity = 0;
+          }
+          continue;
+        }
+        labelShown[i] = true;
+        element.style.opacity = shown;
+        element.style.transform = `translate(${((spot.x + 1) / 2) * wide}px, ${((1 - spot.y) / 2) * high}px)`;
       }
     }
 

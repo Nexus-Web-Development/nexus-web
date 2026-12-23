@@ -60,8 +60,8 @@ function Crew({ people }) {
 }
 
 export default function TeamPage() {
-  const { content } = usePageContent("team");
-  const people = entriesOf(content);
+  const { content, ready } = usePageContent("team");
+  const people = ready ? entriesOf(content) : [];
   const leaders = people.filter(({ group }) => group === "executive");
   const crew = ["core", "head", "web", "member", undefined].flatMap((group) =>
     people.filter((person) => person.group === group),
@@ -79,7 +79,9 @@ export default function TeamPage() {
         description={content.description}
         readout={[
           "On board",
-          `${people.length} people · ${committees.length} committees`,
+          !ready
+            ? "Checking…"
+            : `${people.length} people · ${committees.length} committees`,
         ]}
         backdrop={<TeamWall />}
         credit="The Nexus team at work · MUJ"

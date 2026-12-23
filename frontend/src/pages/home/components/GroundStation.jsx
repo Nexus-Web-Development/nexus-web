@@ -48,12 +48,16 @@ function slantRange(a, b) {
 
 /** How high the station stands above the campus horizon, in degrees. */
 function elevation(iss, range) {
+  if (!range) return 90;
   const r = EARTH_KM + iss.alt;
-  return (
-    Math.asin(
+  const value = Math.max(
+    -1,
+    Math.min(
+      1,
       (r * r - EARTH_KM * EARTH_KM - range * range) / (2 * EARTH_KM * range),
-    ) / D2R
+    ),
   );
+  return Math.asin(value) / D2R;
 }
 
 const fmt = (n, d = 2) =>
@@ -161,7 +165,10 @@ export default function GroundStation() {
       async ([entry]) => {
         if (!entry.isIntersecting) return;
         near.disconnect();
-        if (navigator.connection?.saveData || !canDraw3d()) return;
+        if (navigator.connection?.saveData || !canDraw3d()) {
+          fail();
+          return;
+        }
         try {
           const { createGlobe } = await import("../lib/globe.js");
           if (stop.signal.aborted) return;

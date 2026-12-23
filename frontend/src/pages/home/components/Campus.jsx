@@ -96,10 +96,22 @@ export default function Campus({ next }) {
       return undefined;
     }
 
-    addEventListener("scroll", () => scene?.go(progress()), {
-      passive: true,
-      signal,
-    });
+    let scrollRaf = 0;
+    let lastAlt = "";
+    let lastP = "";
+    let lastChapter = 0;
+    addEventListener(
+      "scroll",
+      () => {
+        if (!scrollRaf) {
+          scrollRaf = requestAnimationFrame(() => {
+            scrollRaf = 0;
+            scene?.go(progress());
+          });
+        }
+      },
+      { passive: true, signal },
+    );
     const near = new IntersectionObserver(
       async ([entry]) => {
         if (!entry.isIntersecting) return;
@@ -117,10 +129,23 @@ export default function Campus({ next }) {
               z,
             })),
             onFrame(p, height) {
-              if (altitude.current)
-                altitude.current.textContent = `${Math.round(height).toLocaleString("en-IN")} m`;
-              track.style.setProperty("--p", p.toFixed(4));
-              setActive(chapters.findLastIndex(({ from }) => p >= from));
+              const nextAlt = `${Math.round(height).toLocaleString("en-IN")} m`;
+              if (altitude.current && nextAlt !== lastAlt) {
+                lastAlt = nextAlt;
+                altitude.current.textContent = nextAlt;
+              }
+              const nextP = p.toFixed(4);
+              if (nextP !== lastP) {
+                lastP = nextP;
+                track.style.setProperty("--p", nextP);
+              }
+              const nextChapter = chapters.findLastIndex(
+                ({ from }) => p >= from,
+              );
+              if (nextChapter !== lastChapter) {
+                lastChapter = nextChapter;
+                setActive(nextChapter);
+              }
             },
             onLost: fail,
             signal,
@@ -132,10 +157,11 @@ export default function Campus({ next }) {
           fail();
         }
       },
-      { rootMargin: "900px" },
+      { rootMargin: "400px" },
     );
     near.observe(track);
     return () => {
+      cancelAnimationFrame(scrollRaf);
       near.disconnect();
       stop.abort();
     };

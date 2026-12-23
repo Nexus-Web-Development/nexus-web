@@ -37,7 +37,10 @@ export default function Constellation({ active, onSelect }) {
       async ([entry]) => {
         if (!entry.isIntersecting) return;
         near.disconnect();
-        if (navigator.connection?.saveData || !canDraw3d()) return;
+        if (navigator.connection?.saveData || !canDraw3d()) {
+          fail();
+          return;
+        }
         try {
           const { createConstellation } = await import("./constellation.js");
           if (stop.signal.aborted) return;

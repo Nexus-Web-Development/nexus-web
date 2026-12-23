@@ -179,16 +179,24 @@ export default function LogoMatrix({
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     let program;
+    let vs;
+    let fs;
     try {
       program = gl.createProgram();
-      gl.attachShader(program, compile(gl, gl.VERTEX_SHADER, VERT));
-      gl.attachShader(program, compile(gl, gl.FRAGMENT_SHADER, FRAG));
+      vs = compile(gl, gl.VERTEX_SHADER, VERT);
+      fs = compile(gl, gl.FRAGMENT_SHADER, FRAG);
+      gl.attachShader(program, vs);
+      gl.attachShader(program, fs);
       gl.linkProgram(program);
       if (!gl.getProgramParameter(program, gl.LINK_STATUS))
         throw new Error("link");
     } catch {
+      gl.deleteProgram(program);
       statusRef.current?.("failed");
       return;
+    } finally {
+      if (vs) gl.deleteShader(vs);
+      if (fs) gl.deleteShader(fs);
     }
     gl.useProgram(program);
 
