@@ -113,6 +113,8 @@ Heavy pieces (`EarthHorizon`, `LogoMatrix`, `GroundStation`) belong to Home. Oth
 
 The Team page's committee constellation (`pages/team/constellation.js`), Home's live globe (`pages/home/lib/globe.js`) and Home's campus flight (`pages/home/campus/`) are the only three.js scenes. Each loads only when its section is near, draws nothing off screen, lowers its resolution on slow graphics and leaves a still image when WebGL fails, data saver is on or the device has no graphics card (`lib/graphics.js`). Call `canDraw3d()` before adding any other WebGL; drawing it on the processor can freeze the page. Home's hero follows the same rule, with `assets/earth/hero-still.webp` as its still. If its look changes, recapture `assets/earth/constellation.webp` or `assets/earth/globe-still.webp`.
 
+Home's Mission brief (`components/MissionBrief.jsx`) lights its words as they are read. Change the sentence and its pictures in `LINE`. The facts on the hanging pass (`CrewPass.jsx`) come from `clubFile` in `data.js`.
+
 Home's `Ticker` shows the updates that editors write as plain text. It picks artwork and a link from the words (`looks` in `components/Ticker.jsx`): add a line there, and a 216×144 thumbnail, for a new event.
 
 ### Page openings

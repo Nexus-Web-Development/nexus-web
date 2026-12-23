@@ -16,6 +16,7 @@ import satellite from "./assets/satellite.webp";
 import EarthHorizon from "./components/EarthHorizon.jsx";
 import LogoMatrix from "./components/LogoMatrix.jsx";
 import Campus from "./components/Campus.jsx";
+import MissionBrief from "./components/MissionBrief.jsx";
 import Starfield from "./components/Starfield.jsx";
 import Ticker from "./components/Ticker.jsx";
 import Wordmark from "./components/Wordmark.jsx";
@@ -261,74 +262,6 @@ function Hero({ description }) {
       <JumpLink className="nx-scrollcue nx-mono" to="nx-campus">
         Scroll to orbit <span aria-hidden="true">↓</span>
       </JumpLink>
-    </section>
-  );
-}
-
-function Manifesto() {
-  const ref = useRef(null);
-  const text =
-    "We are the satellite and space-tech chapter of Manipal University Jaipur. We study how things reach orbit, how they talk to the ground and what they see when they look back at Earth — and then we learn by building: code, circuits, competitions and ideas worth launching.";
-  const words = text.split(" ");
-
-  useEffect(() => {
-    const el = ref.current;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      el.style.setProperty("--p", "1.2");
-      return;
-    }
-    let raf = 0;
-    const update = () => {
-      raf = 0;
-      const b = el.getBoundingClientRect();
-      const vh = window.innerHeight;
-      const p = (vh * 0.85 - b.top) / (b.height + vh * 0.35);
-      el.style.setProperty("--p", Math.max(0, Math.min(1.2, p)).toFixed(3));
-    };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, []);
-
-  return (
-    <section className="nx-section nx-manifesto" id="nx-brief">
-      <div className="nx-wrap nx-manifesto-grid">
-        <div className="nx-kicker nx-mono" data-reveal>
-          <span>02</span> Mission brief
-        </div>
-        <p className="nx-manifesto-text" ref={ref}>
-          {words.map((w, i) => (
-            <span key={i} style={{ "--w": (i / words.length).toFixed(3) }}>
-              {w}{" "}
-            </span>
-          ))}
-        </p>
-        <aside className="nx-file" data-reveal aria-label="Club file">
-          <p className="nx-file-head nx-mono">
-            <span>Club file</span>
-            <span>NX-2020</span>
-          </p>
-          <dl>
-            {clubFile.map(([k, v]) => (
-              <div key={k}>
-                <dt className="nx-mono">{k}</dt>
-                <dd>{v}</dd>
-              </div>
-            ))}
-          </dl>
-          <Link className="nx-link" to="/about">
-            Read our story <span aria-hidden="true">→</span>
-          </Link>
-        </aside>
-      </div>
     </section>
   );
 }
@@ -664,7 +597,7 @@ export default function HomePage() {
         <Hero description={content.description} />
         <Ticker items={content.items} />
         <Campus next="nx-brief" />
-        <Manifesto />
+        <MissionBrief facts={clubFile} />
         <Tracks />
         <Contrast />
         <Station />
