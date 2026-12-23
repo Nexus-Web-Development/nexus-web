@@ -1,10 +1,14 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import markup from "./markup.html?raw";
+import { usePageContent } from "../../lib/usePageContent.js";
 import startEvents from "./eventsScript.js";
 import events from "./eventsData.js";
 import logo from "../home/assets/nexus-wordmark.webp";
 import "./Events.css";
+
+const FONTS =
+  "https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap";
 
 // Gives the script its own timers and listeners, and returns a way to undo them all.
 function createScope(host) {
@@ -60,6 +64,7 @@ function createScope(host) {
 
 export default function EventsPage() {
   const root = useRef(null);
+  const { content } = usePageContent("events");
 
   useEffect(() => {
     const host = root.current;
@@ -83,6 +88,21 @@ export default function EventsPage() {
       stop();
     };
   }, []);
+
+  // Loaded as its own link, so a slow or blocked font host cannot stop the page.
+  useEffect(() => {
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = FONTS;
+    document.head.append(link);
+    return () => link.remove();
+  }, []);
+
+  // The heading follows the title set in the site editor.
+  useEffect(() => {
+    const title = root.current.querySelector("h1 em");
+    if (title) title.textContent = `${content.title}.`;
+  }, [content.title]);
 
   return <div className="ev-page" ref={root} />;
 }
