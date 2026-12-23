@@ -167,7 +167,7 @@ Open [the local copy](http://127.0.0.1:4173/). In another terminal, `node tests/
 
 1. Pick an [open issue](https://github.com/Nexus-Web-Development/nexus-web/issues) and read [CONTRIBUTING.md](CONTRIBUTING.md).
 2. Building a page? Follow the [UI/UX guide](docs/FRONTEND.md). Home sets the standard.
-3. Keep your work in your page's own folder. The header and footer are shared by every page and [locked](docs/FRONTEND.md#building-another-page).
+3. Keep your work in your page's own folder. The header and footer are [shared by every page](docs/FRONTEND.md#building-another-page).
 4. Open a pull request. Its checks attach phone and desktop screenshots of every page.
 
 | Folder | What is there |

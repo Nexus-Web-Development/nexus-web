@@ -137,10 +137,7 @@ An event works with a name alone. Its poster, clip, photos, date, puzzle and lin
 
 The starting events in `lib/content.js` use clips cut from the club's own Instagram reels, without their music. Keep a bundled clip silent, under 10 seconds, at most 960 px on its long side and below 700 KB.
 
-**The header and footer are locked.** A page never renders its own, and never styles `.nx-header`, `.nx-footer` or anything inside them. Two checks hold this in place:
-
-- `tests/shell.mjs` compares the header and footer of every page, on phone and desktop, and fails if their text, links or look differ
-- The **Header and footer** workflow fails a PR that edits `SiteLayout.jsx`, `HomeHeader.jsx`, `HomeFooter.jsx`, `NexusSymbol.jsx`, `Wordmark.jsx`, `home.css`, their test (`tests/shell.mjs`) or the workflow itself. For an intended change, the frontend lead adds the `header-footer` label
+**The header and footer are shared.** A page never renders its own, and never styles `.nx-header`, `.nx-footer` or anything inside them. `tests/shell.mjs` compares them on every page, on phone and desktop, and fails if their text, links or look differ.
 
 Every public page renders inside [`SiteLayout`](../frontend/src/components/SiteLayout.jsx). It supplies Home's header, footer, fonts, tokens, skip link, page title and entrance animation. The page itself only renders sections.
 
