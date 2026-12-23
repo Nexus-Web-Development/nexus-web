@@ -85,7 +85,10 @@ for (const [section, form] of Object.entries(forms)) {
 
     const visitor = await page.context().newPage();
     const open = async () => {
-      await visitor.goto("/" + section.toLowerCase());
+      // The page opens with the last visit's content. Wait for the update.
+      await visitor.goto("/" + section.toLowerCase(), {
+        waitUntil: "networkidle",
+      });
       await expect(visitor.locator("h1")).toBeVisible();
       // Events shows one upcoming event in full and lists the others.
       const listed = visitor.locator("#upcoming ol button", {
