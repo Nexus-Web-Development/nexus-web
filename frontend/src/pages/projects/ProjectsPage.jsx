@@ -78,8 +78,8 @@ function ProjectLinks({ project }) {
   if (!project.links?.length) return null;
   return (
     <ul className="nx-proj-links">
-      {project.links.map(({ label, url }) => (
-        <li key={url}>
+      {project.links.map(({ label, url }, i) => (
+        <li key={`${url}-${i}`}>
           <a className="nx-link" href={url} target="_blank" rel="noreferrer">
             {label} <span aria-hidden="true">↗</span>
           </a>
@@ -92,7 +92,11 @@ function ProjectLinks({ project }) {
 function Index({ projects }) {
   const [status, setStatus] = useState("All");
   const [hovered, setHovered] = useState(-1);
-  const [open, setOpen] = useState(null);
+  const [openKey, setOpenKey] = useState(null);
+  const open =
+    openKey === null
+      ? null
+      : (projects.find((project) => project.key === openKey) ?? null);
   const host = useRef(null);
   const preview = useRef(null);
   const statuses = ["Planned", "In progress", "Testing", "Completed"].filter(
@@ -158,7 +162,7 @@ function Index({ projects }) {
               </span>
               <div className="nx-proj-main">
                 <h3>
-                  <button type="button" onClick={() => setOpen(project)}>
+                  <button type="button" onClick={() => setOpenKey(project.key)}>
                     {project.title}
                   </button>
                 </h3>
@@ -194,7 +198,7 @@ function Index({ projects }) {
           )}
         </div>
       </div>
-      {open && <Dossier project={open} onClose={() => setOpen(null)} />}
+      {open && <Dossier project={open} onClose={() => setOpenKey(null)} />}
     </>
   );
 }
@@ -234,7 +238,7 @@ function OpenBench() {
 
 export default function ProjectsPage() {
   const { content, ready } = usePageContent("projects");
-  const projects = entriesOf(content);
+  const projects = ready ? entriesOf(content) : [];
   const count = projects.length;
 
   return (

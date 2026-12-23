@@ -238,23 +238,9 @@ export const fallbackContent = {
   },
 };
 
-/** Descriptions seeded by the first migration, before anyone edits a page.
- * About uses revision 1 alone. An editor can archive every entry and keep
- * the original description, leaving an intentionally empty public page.
- */
-const seeds = {
-  home: "Welcome to Nexus, the space-tech community at Manipal University Jaipur.",
-  projects: "Explore the projects and missions our members are working on.",
-  events: "Find workshops, talks, and upcoming club events.",
-  team: "Meet the people building and supporting the Nexus community.",
-  contact: "Get in touch with the Nexus Space-Tech Club.",
-};
-
 /** Replace untouched database seeds with the club's own starting copy. */
 export function withStarter(page, content) {
-  const untouched =
-    content.version === 1 ||
-    (!content.items.length && content.description === seeds[page]);
+  const untouched = content.version === 1;
   const base = { images: [], details: [], ...content };
   return untouched ? { ...base, ...fallbackContent[page] } : base;
 }

@@ -24,6 +24,7 @@ function Photo({ person }) {
 
 const initials = (name) =>
   name
+    .trim()
     .split(/\s+/)
     .filter((_, i, words) => i === 0 || i === words.length - 1)
     .map((word) => [...word][0])

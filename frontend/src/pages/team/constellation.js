@@ -512,11 +512,17 @@ export async function createConstellation({
   const bitmaps = await Promise.all(maps.map((url) => loader.loadAsync(url)));
   if (signal.aborted) return bitmaps.forEach((bitmap) => bitmap.close());
 
-  const renderer = new WebGLRenderer({
-    antialias: true,
-    alpha: true,
-    powerPreference: "high-performance",
-  });
+  let renderer;
+  try {
+    renderer = new WebGLRenderer({
+      antialias: true,
+      alpha: true,
+      powerPreference: "high-performance",
+    });
+  } catch (error) {
+    bitmaps.forEach((bitmap) => bitmap.close());
+    throw error;
+  }
   const pace = createPace();
   const ratio = Math.min(devicePixelRatio, small ? 1.75 : 2);
   renderer.toneMapping = ACESFilmicToneMapping;
@@ -1058,7 +1064,10 @@ export async function createConstellation({
     onLost();
   });
 
+  let disposed = false;
   function dispose() {
+    if (disposed) return;
+    disposed = true;
     cancelAnimationFrame(frame);
     watch.disconnect();
     fit.disconnect();
@@ -1071,8 +1080,13 @@ export async function createConstellation({
   }
   signal.addEventListener("abort", dispose, { once: true });
 
-  resize();
-  await renderer.compileAsync(scene, camera);
+  try {
+    resize();
+    await renderer.compileAsync(scene, camera);
+  } catch (error) {
+    dispose();
+    throw error;
+  }
   if (signal.aborted) return;
   step(0);
   fit.observe(host);

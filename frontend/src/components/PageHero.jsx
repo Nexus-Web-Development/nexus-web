@@ -38,6 +38,8 @@ export default function PageHero({
 }) {
   const host = useRef(null);
   const index = pages.findIndex(({ to }) => to === "/" + page);
+  const pageLabel = pages[index]?.label ?? label;
+  const pageNumber = index >= 0 ? String(index + 1).padStart(2, "0") : "00";
   return (
     <section
       className={"nx-page-hero nx-page-hero-" + page}
@@ -57,7 +59,7 @@ export default function PageHero({
       <div className="nx-wrap nx-page-hud nx-mono">
         <p>
           <span>&gt; Nexus</span>
-          {pages[index].label}
+          {pageLabel}
         </p>
         <p>
           <span>Manipal University Jaipur</span>
@@ -74,7 +76,7 @@ export default function PageHero({
       </div>
       <div className="nx-wrap nx-page-intro">
         <p className="nx-kicker nx-mono">
-          <span>{String(index + 1).padStart(2, "0")}</span>
+          <span>{pageNumber}</span>
           <Scramble text={label} delay={200} />
         </p>
         <Headline id="nx-page-title">{title}</Headline>

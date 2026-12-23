@@ -16,7 +16,7 @@ export function createPace() {
     last = now;
     if (settled || took > 200) return false;
     total += took;
-    if (++frames < 60) return false;
+    if (++frames < 24) return false;
     const average = total / frames;
     total = frames = 0;
     if (before && average > before * 0.85) {

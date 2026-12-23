@@ -64,6 +64,12 @@ function MessageForm() {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     const value = (name) => data.get(name).trim();
+    if (!value("message")) {
+      const messageField = event.currentTarget.elements.namedItem("message");
+      messageField.setCustomValidity("Enter a message");
+      messageField.reportValidity();
+      return;
+    }
     const subject = "Nexus website message from " + value("name");
     const body = [
       "Name: " + value("name"),
@@ -129,6 +135,7 @@ function MessageForm() {
           rows={6}
           placeholder="What would you like to talk about?"
           maxLength={1500}
+          onInput={(event) => event.currentTarget.setCustomValidity("")}
           required
         />
       </label>
