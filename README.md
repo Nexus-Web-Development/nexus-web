@@ -58,14 +58,14 @@ Scroll, and a satellite scans Manipal University Jaipur into view. The camera dr
 | Projects | Ready | What members build, and how to pitch an idea |
 | Contact | Ready | Every club channel, a message form and common questions |
 | About Us | Ready | The club's story |
-| Events | Ready | Upcoming events, a poster reel and a year calendar |
+| Events | Ready | Event clips, a torch-lit preview of the next event with a puzzle, a 3D slider and a flight path of the year |
 | Editor | Ready | Club members update the site without touching code |
 
 Every page works on phones, by keyboard and with reduced motion. Where 3D is not available, a still image takes its place.
 
 ## Update the site without code
 
-[Sign in to the editor](https://nexus-web-development.github.io/nexus-web/#/admin) with an approved Google account. Events, projects and team members each have their own form with photos, dates and links. If two people edit the same page, the second is warned before anything is overwritten.
+[Sign in to the editor](https://nexus-web-development.github.io/nexus-web/#/admin) with an approved Google account. Events, projects and team members each have their own form with photos, dates and links. Events also take clips and a puzzle. If two people edit the same page, the second is warned before anything is overwritten.
 
 <div align="center">
 <img src="assets/editor.webp" width="720" alt="The page editor with an event open: name, start and end, venue, registration link, summary and poster">

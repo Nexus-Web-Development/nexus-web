@@ -97,7 +97,7 @@ Reuse these from `frontend/src/pages/home/` instead of rebuilding them.
 | `NexusSymbol` | `components/NexusSymbol.jsx`                           | The animated orbit logo; never stretch or recolour it              |
 | `Wordmark`    | `components/Wordmark.jsx`                              | NEXUS in the logo's own letterforms; do not retype NEXUS in a font |
 | `Starfield`   | `components/Starfield.jsx`                             | Subtle background stars for a page hero                            |
-| `OrbitRing`   | `components/OrbitRing.jsx`                             | Image carousels (accessible: drag, arrows, keyboard)               |
+| `OrbitRing`   | `components/OrbitRing.jsx`                             | Picture and clip sliders (accessible: drag, arrows, keyboard)      |
 | `HomeHeader`  | `components/HomeHeader.jsx`                            | Header with active link, mobile menu and focus handling            |
 
 These are in `frontend/src/components/`:
@@ -107,6 +107,7 @@ These are in `frontend/src/components/`:
 | `PageHero`    | The opening section: readout row, title, introduction, photo |
 | `SectionHead` | The numbered heading of every section                        |
 | `JumpLink`    | Links and buttons that scroll within the page                |
+| `Clip`        | Silent looping clips that load and play only on screen       |
 
 Heavy pieces (`EarthHorizon`, `LogoMatrix`, `GroundStation`) belong to Home. Other pages should not add another WebGL hero; a photograph with `Starfield` is enough.
 
@@ -119,6 +120,18 @@ Home's `Ticker` shows the updates that editors write as plain text. It picks art
 About Us lives in `pages/about/`. In the editor, choose **About Us** to manage **What we do**, **Achievements** and **Our goals**. Each list has its own order. An entry without a `kind` is an activity, so older text entries still appear under **What we do**. A section disappears when its last entry is archived or deleted.
 
 Events lives in `pages/events/`. Everything it shows comes from the **Events** form in the editor, so never write events into the page. Dates decide what is upcoming (`lib/events.js`, always Jaipur time), and registration opens the link an editor adds. The site has no registration form of its own because the API has nowhere to store one. `#/events?event=<name>` opens one event's briefing.
+
+| Part        | File             | What it shows                                                                                         |
+| ----------- | ---------------- | ----------------------------------------------------------------------------------------------------- |
+| Hero        | `moments.js`     | Clips and photos of past events, and the poster of the next one                                       |
+| Up next     | `NextUp.jsx`     | The next event. Its poster is lit by the pointer (`Torch.jsx`) and an optional puzzle opens a `Lock`  |
+| Relive it   | `moments.js`     | `OrbitRing` with up to 12 clips, photos and posters, taken from each event in turn                    |
+| Flight path | `FlightPath.jsx` | A college year, July to June, as a ground track. An event with only a month marks the whole month     |
+| Briefing    | `Briefing.jsx`   | Everything about one event, with its gallery and recap link                                           |
+
+An event works with a name alone. Its poster, clip, photos, date, puzzle and links are all optional, so check a new design without each of them. Anything that moves by itself must stop for **Pause motion**, for reduced motion and off screen.
+
+The starting events in `lib/content.js` use clips cut from the club's own Instagram reels, without their music. Keep a bundled clip silent, under 10 seconds, at most 960 px on its long side and below 700 KB.
 
 **The header and footer are locked.** A page never renders its own, and never styles `.nx-header`, `.nx-footer` or anything inside them. Two checks hold this in place:
 

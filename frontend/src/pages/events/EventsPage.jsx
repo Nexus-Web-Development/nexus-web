@@ -1,16 +1,18 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import JumpLink from "../../components/JumpLink.jsx";
 import PageHero, { SectionHead } from "../../components/PageHero.jsx";
 import { entriesOf } from "../../lib/content.js";
 import { slugOf, sortEvents } from "../../lib/events.js";
 import { usePageContent } from "../../lib/usePageContent.js";
+import Clip from "../../components/Clip.jsx";
 import globe from "../home/assets/earth/globe-still.webp";
+import OrbitRing from "../home/components/OrbitRing.jsx";
 import { links } from "../home/data.js";
 import Briefing from "./Briefing.jsx";
-import Calendar from "./Calendar.jsx";
-import Deck from "./Deck.jsx";
-import Reel from "./Reel.jsx";
+import FlightPath from "./FlightPath.jsx";
+import NextUp from "./NextUp.jsx";
+import { heroPanels, ringFrames } from "./moments.js";
 import "./events.css";
 
 /** Moves events between Upcoming and Completed without a reload. */
@@ -23,10 +25,29 @@ function useNow() {
   return now;
 }
 
-function Backdrop() {
+/** Real event footage in tall panels, or Earth until there is any. */
+function Backdrop({ panels, still }) {
+  if (!panels.length)
+    return (
+      <div className="nx-ev-sky" aria-hidden="true">
+        <img src={globe} alt="" fetchpriority="high" />
+      </div>
+    );
   return (
-    <div className="nx-ev-sky" aria-hidden="true">
-      <img src={globe} alt="" fetchpriority="high" />
+    <div className="nx-ev-wall" aria-hidden="true">
+      {panels.map(({ src, video }, index) => (
+        <div
+          key={index}
+          className={video ? "is-clip" : undefined}
+          style={{ "--i": index }}
+        >
+          {video ? (
+            <Clip src={video} poster={src} play={!still} />
+          ) : (
+            <img src={src} alt="" />
+          )}
+        </div>
+      ))}
     </div>
   );
 }
@@ -66,9 +87,19 @@ export default function EventsPage() {
   const { content, ready } = usePageContent("events");
   const now = useNow();
   const [search, setSearch] = useSearchParams();
+  const [still, setStill] = useState(false);
   const { upcoming, past, undated } = sortEvents(entriesOf(content), now);
   const dated = [...past].reverse().concat(upcoming);
   const all = [...upcoming, ...past, ...undated];
+  // Built once per publish. The clock above must not restart the ring.
+  const { panels, frames } = useMemo(() => {
+    const events = entriesOf(content);
+    const { upcoming, past, undated } = sortEvents(events, Date.now());
+    return {
+      panels: heroPanels(upcoming, past),
+      frames: ringFrames([...past, ...upcoming, ...undated]),
+    };
+  }, [content]);
 
   // The open briefing lives in the address, so it can be shared and Back
   // closes it.
@@ -94,20 +125,31 @@ export default function EventsPage() {
             ? `${upcoming.length} upcoming · ${past.length} completed`
             : "Checking…",
         ]}
-        backdrop={<Backdrop />}
-        credit="Earth over Jaipur · NASA Blue Marble"
+        backdrop={ready && <Backdrop panels={panels} still={still} />}
+        credit={
+          panels.length ? undefined : "Earth over Jaipur · NASA Blue Marble"
+        }
       >
         <JumpLink className="nx-btn" to="upcoming">
-          Upcoming events <span aria-hidden="true">→</span>
+          {upcoming.length ? "See what’s next" : "Upcoming events"}{" "}
+          <span aria-hidden="true">→</span>
         </JumpLink>
-        {ready && all.length > 0 && (
-          <JumpLink className="nx-btn nx-btn-ghost" to="calendar">
-            Mission calendar
-          </JumpLink>
+        {frames.length > 0 && (
+          <>
+            <JumpLink className="nx-btn nx-btn-ghost" to="moments">
+              Relive the last ones
+            </JumpLink>
+            <button
+              type="button"
+              className="nx-ev-pill"
+              aria-pressed={still}
+              onClick={() => setStill(!still)}
+            >
+              {still ? "Play motion" : "Pause motion"}
+            </button>
+          </>
         )}
       </PageHero>
-
-      {ready && all.length > 0 && <Reel events={all} onOpen={open} />}
 
       <section
         className="nx-section nx-ev-upcoming"
@@ -119,8 +161,8 @@ export default function EventsPage() {
           <SectionHead
             id="upcoming-title"
             index="01"
-            label="Next launch windows"
-            title="Upcoming"
+            label="Next launch window"
+            title="Up next"
           >
             <p className="nx-lede" data-reveal>
               Every date and time here is Jaipur time, wherever you open this
@@ -132,31 +174,63 @@ export default function EventsPage() {
               <span className="nx-sr">Loading events…</span>
             </div>
           ) : upcoming.length > 0 ? (
-            <Deck events={upcoming} now={now} onOpen={open} />
+            <NextUp events={upcoming} now={now} still={still} onOpen={open} />
           ) : (
             <PadIsClear latest={past[0]} />
           )}
         </div>
       </section>
 
-      {ready && all.length > 0 && (
+      {ready && frames.length > 0 && (
         <section
-          className="nx-section nx-ev-calendar"
-          id="calendar"
-          aria-labelledby="calendar-title"
+          className="nx-section nx-ev-moments"
+          id="moments"
+          aria-labelledby="moments-title"
         >
           <div className="nx-wrap">
             <SectionHead
-              id="calendar-title"
+              id="moments-title"
               index="02"
-              label="One orbit, twelve months"
-              title="Mission calendar"
+              label="Straight from the floor"
+              title="Relive it"
             >
               <p className="nx-lede" data-reveal>
-                Pick a month to see what flew and what is scheduled.
+                Drag the ring or use the arrows. Choose the picture in front to
+                open its event.
               </p>
             </SectionHead>
-            <Calendar
+          </div>
+          <div data-reveal>
+            <OrbitRing
+              key={content.version ?? 0}
+              frames={frames}
+              label="Pictures from Nexus events"
+              still={still}
+              onOpen={(frame) => open(frame.event)}
+            />
+          </div>
+        </section>
+      )}
+
+      {ready && all.length > 0 && (
+        <section
+          className="nx-section nx-ev-path"
+          id="path"
+          aria-labelledby="path-title"
+        >
+          <div className="nx-wrap">
+            <SectionHead
+              id="path-title"
+              index="03"
+              label="One year, one orbit"
+              title="Flight path"
+            >
+              <p className="nx-lede" data-reveal>
+                The college year as a ground track. The satellite is where we
+                are today.
+              </p>
+            </SectionHead>
+            <FlightPath
               events={dated}
               undated={undated}
               focus={upcoming[0] ?? past[0]}

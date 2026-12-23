@@ -4,6 +4,7 @@ import JumpLink from "../../../components/JumpLink.jsx";
 import { fallbackContent } from "../../../lib/content.js";
 import { channelIcons } from "../../contact/channelIcons.js";
 import amongUs from "../assets/events/among-us-thumb.webp";
+import escapeRoom from "../assets/events/escape-room-thumb.webp";
 import sherlock from "../assets/events/sherlock-thumb.webp";
 import upsideDown from "../assets/events/upside-down-banner-thumb.webp";
 import { links } from "../data.js";
@@ -14,6 +15,7 @@ import NexusSymbol from "./NexusSymbol.jsx";
  * An update that matches nothing gets the Nexus mark.
  */
 const looks = [
+  { match: /escape room/i, art: [escapeRoom], to: "/events" },
   {
     match: /among us|sherlock|techideate/i,
     art: [amongUs, sherlock],

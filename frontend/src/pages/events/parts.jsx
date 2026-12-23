@@ -2,9 +2,11 @@ import { useEffect, useRef } from "react";
 import {
   calendarUrl,
   dateLabel,
+  hasDay,
   hasTime,
   timeLabel,
 } from "../../lib/events.js";
+import { links } from "../home/data.js";
 
 /** Shows the whole poster, with a blurred copy filling the frame behind it. */
 export function Poster({ event }) {
@@ -23,8 +25,10 @@ export function Poster({ event }) {
 }
 
 export function Facts({ event }) {
+  const date = dateLabel(event);
   const facts = [
-    ["Date", dateLabel(event) || "Not listed"],
+    ["Date", date || "Not listed"],
+    ["Day", date && !hasDay(event) && "To be announced"],
     ["Time", timeLabel(event)],
     ["Venue", event.venue],
   ].filter(([, value]) => value);
@@ -40,30 +44,37 @@ export function Facts({ event }) {
   );
 }
 
+const Out = (props) => <a target="_blank" rel="noreferrer" {...props} />;
+
 /** Registration and calendar links, for events that have not ended. */
 export function EventLinks({ event }) {
   return (
     <>
       {event.registration_url && (
-        <a
+        <Out
           className="nx-btn"
           href={event.registration_url}
-          target="_blank"
-          rel="noreferrer"
           aria-label={"Register for " + event.title}
         >
           Register <span aria-hidden="true">→</span>
-        </a>
+        </Out>
       )}
-      <a
-        className="nx-btn nx-btn-ghost"
-        href={calendarUrl(event)}
-        target="_blank"
-        rel="noreferrer"
-        aria-label={"Add " + event.title + " to Google Calendar"}
-      >
-        Add to calendar
-      </a>
+      {hasDay(event) ? (
+        <Out
+          className="nx-btn nx-btn-ghost"
+          href={calendarUrl(event)}
+          aria-label={"Add " + event.title + " to Google Calendar"}
+        >
+          Add to calendar
+        </Out>
+      ) : (
+        <Out
+          className={"nx-btn" + (event.registration_url ? " nx-btn-ghost" : "")}
+          href={links.instagram}
+        >
+          Get the date first <span aria-hidden="true">→</span>
+        </Out>
+      )}
     </>
   );
 }
@@ -72,7 +83,9 @@ export function EventLinks({ event }) {
 export function Countdown({ event }) {
   const cells = useRef(null);
   const { start } = event.span;
-  const units = hasTime(event) ? ["Days", "Hours", "Min", "Sec"] : ["Days"];
+  const units = hasTime(event)
+    ? ["Days", "Hours", "Min", "Sec"]
+    : [hasDay(event) ? "Days" : "Days to " + dateLabel(event).split(" ")[0]];
   useEffect(() => {
     const tick = () => {
       const left = Math.max(0, Math.floor((start - Date.now()) / 1000));

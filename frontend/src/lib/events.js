@@ -2,20 +2,34 @@
 
 const ZONE = "Asia/Kolkata";
 const DAY = 86400000;
+const monthOnly = (value) => value.length === 7;
 const dateOnly = (value) => value.length === 10;
 const dayStart = (day) => Date.parse(day + "T00:00:00+05:30");
+/** Midnight after the last day of a month such as 2027-03. */
+function monthEnd(value) {
+  const [year, month] = value.split("-").map(Number);
+  // Date months count from 0, so this is the first day of the next month.
+  const next = new Date(Date.UTC(year, month, 1)).toISOString().slice(0, 10);
+  return dayStart(next);
+}
 const jaipurDay = (ms) =>
   new Intl.DateTimeFormat("en-CA", { timeZone: ZONE }).format(ms);
 
 /** Start and end in milliseconds, or null when no date is set. */
 export function span({ starts_at, ends_at }) {
   if (!starts_at) return null;
-  const start = dateOnly(starts_at)
-    ? dayStart(starts_at)
-    : Date.parse(starts_at);
+  const start = monthOnly(starts_at)
+    ? dayStart(starts_at + "-01")
+    : dateOnly(starts_at)
+      ? dayStart(starts_at)
+      : Date.parse(starts_at);
   // Without an end time, an event runs until its last day is over in Jaipur.
-  const last = ends_at ?? jaipurDay(start);
-  const end = dateOnly(last) ? dayStart(last) + DAY : Date.parse(last);
+  const last = ends_at ?? (monthOnly(starts_at) ? starts_at : jaipurDay(start));
+  const end = monthOnly(last)
+    ? monthEnd(last)
+    : dateOnly(last)
+      ? dayStart(last) + DAY
+      : Date.parse(last);
   return { start, end };
 }
 
@@ -38,13 +52,23 @@ export function sortEvents(events, now) {
 const format = (ms, options) =>
   new Intl.DateTimeFormat("en-GB", { timeZone: ZONE, ...options }).format(ms);
 
-export const dayLabel = (ms) =>
-  format(ms, { weekday: "short", day: "numeric", month: "short" });
+/** A short date for lists: "Sat, 10 Oct", or "Mar 2027" without a day. */
+export const shortDate = (event) =>
+  format(
+    span(event).start,
+    hasDay(event)
+      ? { weekday: "short", day: "numeric", month: "short" }
+      : { month: "short", year: "numeric" },
+  );
 
 export function dateLabel(event) {
   const range = span(event);
   if (!range) return "";
-  const full = { day: "numeric", month: "long", year: "numeric" };
+  const full = {
+    ...(hasDay(event) && { day: "numeric" }),
+    month: "long",
+    year: "numeric",
+  };
   const first = format(range.start, full);
   // An event that ends at midnight belongs to the day before.
   const last = format(range.end - 1, full);
@@ -52,14 +76,14 @@ export function dateLabel(event) {
 }
 
 export function timeLabel({ starts_at, ends_at }) {
-  if (!starts_at || dateOnly(starts_at)) return "";
+  if (!hasTime({ starts_at })) return "";
   const time = (value) =>
     format(Date.parse(value), {
       hour: "numeric",
       minute: "2-digit",
       hour12: true,
     });
-  const end = ends_at && !dateOnly(ends_at) ? " – " + time(ends_at) : "";
+  const end = hasTime({ starts_at: ends_at }) ? " – " + time(ends_at) : "";
   return time(starts_at) + end + " IST";
 }
 
@@ -88,7 +112,11 @@ export function monthOf(ms) {
 
 /** True when the editor gave a clock time, not only a day. */
 export const hasTime = ({ starts_at }) =>
-  Boolean(starts_at) && !dateOnly(starts_at);
+  Boolean(starts_at) && starts_at.length > 10;
+
+/** False while only the month is decided. */
+export const hasDay = ({ starts_at }) =>
+  Boolean(starts_at) && !monthOnly(starts_at);
 
 /** The name used in a link to one event, such as ?event=among-us. */
 export const slugOf = (title) =>

@@ -1,8 +1,28 @@
-import { editingEnabled, imageUrl, pageUrl } from "./api.js";
+import { editingEnabled, imageUrl, mediaUrl, pageUrl } from "./api.js";
+import escapeRoom from "../pages/events/assets/escape-room.webp";
 import amongUs from "../pages/home/assets/events/among-us.webp";
 import designAThon from "../pages/home/assets/events/design-a-thon.webp";
 import sherlock from "../pages/home/assets/events/sherlock.webp";
 import upsideDown from "../pages/home/assets/events/upside-down-banner.webp";
+
+/** Clips and photos cut from the club's own @nexus_muj reels. */
+const shots = import.meta.glob("../pages/events/assets/*-[0-9].webp", {
+  eager: true,
+  import: "default",
+  query: "?url",
+});
+const clips = import.meta.glob("../pages/events/assets/*.mp4", {
+  eager: true,
+  import: "default",
+  query: "?url",
+});
+const recap = (name) => ({
+  video: clips[`../pages/events/assets/${name}.mp4`],
+  photos: Object.keys(shots)
+    .filter((path) => path.includes(`/${name}-`))
+    .sort()
+    .map((path) => shots[path]),
+});
 
 const portraits = import.meta.glob("../pages/team/assets/portraits/*.webp", {
   eager: true,
@@ -57,6 +77,19 @@ const roster = [
 /** Taken from @nexus_muj posts, like the Dispatch on the home page. */
 const events = [
   [
+    "Escape Room",
+    {
+      starts_at: "2027-03",
+      summary:
+        "A locked door, a wall of clues and a case file stamped top secret. Read the room, work it out and get out. The exact day, venue and registration link are on the way.",
+      lock_clue: "Count the letters in each word: ESCAPE · ROOM · MARCH",
+      lock_code: "645",
+      lock_reward:
+        "You’re in. Follow @nexus_muj so you hear the moment registration opens.",
+    },
+    escapeRoom,
+  ],
+  [
     "Sherlock Holmes: A Tech Mystery",
     {
       starts_at: "2026-10-10T12:00+05:30",
@@ -64,6 +97,8 @@ const events = [
       venue: "AB1 lobby",
       summary:
         "Clues, codes and secrets. Teams followed a trail of technical puzzles to close the case. Part of TechIdeate ’26 × Nexus, with a ₹15,000 prize pool.",
+      ...recap("sherlock"),
+      recap_url: "https://www.instagram.com/nexus_muj/reel/DfMgdg2TAy8/",
     },
     sherlock,
   ],
@@ -75,16 +110,20 @@ const events = [
       venue: "AB1 lobby",
       summary:
         "Deceive, discuss, decipher, survive. An afternoon of social deduction with code at its core. Part of TechIdeate ’26 × Nexus, with a ₹15,000 prize pool.",
+      ...recap("among-us"),
+      recap_url: "https://www.instagram.com/nexus_muj/reel/DfcXy4aAdQO/",
     },
     amongUs,
   ],
   [
     "Into the Upside Down",
     {
-      starts_at: "2026-08-08",
+      starts_at: "2026-08-08T12:00+05:30",
       venue: "AB1, ground floor",
       summary:
         "Our Stranger Things-inspired treasure hunt. Teams of one to four raced to crack codes and escape before the gate closed, for a ₹10,000 prize pool.",
+      ...recap("upside-down"),
+      recap_url: "https://www.instagram.com/nexus_muj/reel/DgrykFDAree/",
     },
     upsideDown,
   ],
@@ -115,6 +154,7 @@ export const fallbackContent = {
     description:
       "Nexus is the satellite and space-tech chapter of Manipal University Jaipur: a student crew exploring how things reach orbit, how they talk to the ground and what they see from up there.",
     items: [
+      "Escape Room · Clues, locks and one way out. Coming in March",
       "TechIdeate ’26 × Nexus · Among Us: Coded Chaos & Sherlock Holmes: A Tech Mystery",
       "Into the Upside Down · our Stranger Things treasure hunt in AB1",
       "Meet our team heads · one team, one vision",
@@ -225,6 +265,8 @@ export function entriesOf({ items, images = [], details = [] }) {
     ...details[index],
     title,
     image: imageUrl(images[index] ?? null),
+    video: mediaUrl(details[index]?.video),
+    photos: (details[index]?.photos ?? []).map(mediaUrl),
     key: index,
   }));
 }

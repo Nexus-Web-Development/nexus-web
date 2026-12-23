@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import Clip from "../../../components/Clip.jsx";
 
 /*
  * Thin lines between a few points over the image in focus, with small tags,
@@ -45,14 +46,22 @@ function Constellation({ marks, meta }) {
  * A curved gallery seen from inside a slowly turning cylinder. Cards nearest
  * the viewer face forward; side cards angle in and fall away. Drag or use the
  * buttons and arrow keys to turn it. Autoplay stops for reduced motion and
- * while the pointer or focus is inside.
+ * while the pointer or focus is inside, or when `still` is set.
+ *
+ * A frame is { key, src, video, portrait, tag, place, title, note }. `video`
+ * plays only while its card is in front. `portrait` pictures are shown whole.
+ * Choosing the front card, or pressing Enter, calls `onOpen(frame)`.
  */
-export default function OrbitRing({ frames }) {
+export default function OrbitRing({ frames, label, still, onOpen }) {
   const stageRef = useRef(null);
   const cardsRef = useRef([]);
   const [active, setActive] = useState(0);
   const angleRef = useRef(0);
   const api = useRef({});
+  const latest = useRef({});
+  useEffect(() => {
+    latest.current = { still, open: (i) => onOpen?.(frames[i]) };
+  });
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -64,6 +73,8 @@ export default function OrbitRing({ frames }) {
     let target = null;
     let dragging = false;
     let lastX = 0;
+    let travel = 0;
+    let pressed = -1;
     let lastT = 0;
     let paused = false;
     let visible = true;
@@ -76,7 +87,9 @@ export default function OrbitRing({ frames }) {
       const card = cardsRef.current[0]?.offsetWidth || 420;
       // Neighbours sit nearer the viewer on an inside cylinder, so keep the
       // radius large enough that they never cover the focused card.
-      radius = Math.max(card * 1.65, Math.min(w * 0.62, card * 1.7));
+      // More cards need a wider ring for the same gap between them.
+      const gap = (card * 0.97) / Math.sin((step * Math.PI) / 180);
+      radius = Math.max(card * 1.65, gap, Math.min(w * 0.62, card * 1.7));
     }
 
     function place() {
@@ -124,8 +137,8 @@ export default function OrbitRing({ frames }) {
       } else if (!dragging) {
         angleRef.current += velocity * dt;
         velocity *= Math.pow(0.08, dt);
-        if (!paused && !reduced.matches && Math.abs(velocity) < 6)
-          angleRef.current -= 5 * dt;
+        const rest = paused || reduced.matches || latest.current.still;
+        if (!rest && Math.abs(velocity) < 6) angleRef.current -= 5 * dt;
       }
       place();
       if (visible && !document.hidden) raf = requestAnimationFrame(tick);
@@ -155,6 +168,9 @@ export default function OrbitRing({ frames }) {
       if (e.button !== 0) return;
       dragging = true;
       target = null;
+      travel = 0;
+      // The stage captures the pointer, so remember which card was pressed.
+      pressed = cardsRef.current.findIndex((el) => el?.contains(e.target));
       lastX = e.clientX;
       lastT = performance.now();
       velocity = 0;
@@ -165,6 +181,7 @@ export default function OrbitRing({ frames }) {
       if (!dragging) return;
       const now = performance.now();
       const dx = e.clientX - lastX;
+      travel += Math.abs(dx);
       const deg = (dx / stage.clientWidth) * 70;
       angleRef.current += deg;
       velocity = (deg / Math.max(1, now - lastT)) * 1000;
@@ -172,9 +189,13 @@ export default function OrbitRing({ frames }) {
       lastT = now;
       start();
     }
-    function up() {
+    function up(e) {
+      const tap = dragging && e.type === "pointerup" && travel < 8;
       dragging = false;
       stage.classList.remove("is-dragging");
+      if (!tap || pressed < 0) return;
+      if (pressed === current) latest.current.open(pressed);
+      else api.current.goTo(pressed);
     }
     const enter = () => (paused = true);
     const leave = () => (paused = false);
@@ -229,37 +250,53 @@ export default function OrbitRing({ frames }) {
         ref={stageRef}
         role="group"
         aria-roledescription="carousel"
-        aria-label="Earth photographed from orbit"
+        aria-label={label}
         tabIndex={0}
         onKeyDown={(e) => {
           if (e.key === "ArrowRight") api.current.go(1);
           if (e.key === "ArrowLeft") api.current.go(-1);
+          if (e.key === "Enter") onOpen?.(frame);
         }}
       >
         <div className="nx-ring-track">
           {frames.map((f, i) => (
             <figure
-              key={f.src}
-              className={"nx-ring-card" + (i === active ? " is-active" : "")}
+              key={f.key}
+              className={
+                "nx-ring-card" +
+                (i === active ? " is-active" : "") +
+                (f.portrait ? " is-portrait" : "")
+              }
               ref={(el) => (cardsRef.current[i] = el)}
               aria-hidden={i !== active}
             >
               <span className="nx-ring-label">
-                <b>Location:</b>
-                {f.location}
+                <b>{f.tag}</b>
+                {f.place}
                 <i />
               </span>
               <div className="nx-ring-media">
-                <img
-                  src={f.src}
-                  alt={f.title}
-                  loading="lazy"
-                  decoding="async"
-                  draggable="false"
-                />
+                {f.portrait && (
+                  <img src={f.src} alt="" loading="lazy" draggable="false" />
+                )}
+                {f.video ? (
+                  <Clip
+                    src={f.video}
+                    poster={f.src}
+                    play={i === active && !still}
+                  />
+                ) : (
+                  <img
+                    src={f.src}
+                    alt={f.title}
+                    loading="lazy"
+                    decoding="async"
+                    draggable="false"
+                  />
+                )}
                 {f.marks && <Constellation marks={f.marks} meta={f.meta} />}
                 <span className="nx-ring-meta">
-                  {pad(i)} / {pad(frames.length - 1)}
+                  {pad(i)} / {String(frames.length).padStart(2, "0")}
                 </span>
                 <span className="nx-ring-corners" />
               </div>
@@ -280,10 +317,10 @@ export default function OrbitRing({ frames }) {
         </button>
         <p className="nx-ring-caption" aria-live="polite">
           <span className="nx-mono">
-            {pad(active)} — {frame.location}
+            {pad(active)} — {frame.place}
           </span>
           <strong>{frame.title}</strong>
-          <span className="nx-ring-credit">{frame.credit}</span>
+          <span className="nx-ring-credit">{frame.note}</span>
         </p>
         <button
           type="button"
@@ -297,7 +334,7 @@ export default function OrbitRing({ frames }) {
       <div className="nx-ring-dots" aria-hidden="true">
         {frames.map((f, i) => (
           <button
-            key={f.src}
+            key={f.key}
             type="button"
             tabIndex={-1}
             className={i === active ? "is-active" : undefined}

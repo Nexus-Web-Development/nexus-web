@@ -9,6 +9,7 @@ import "./Admin.css";
 import { origin, pageUrl } from "../../lib/api.js";
 import { withStarter } from "../../lib/content.js";
 import { uploadable } from "../../lib/photo.js";
+import { forgetUploads, uploadMedia } from "../../lib/upload.js";
 
 const sections = {
   home: "Home",
@@ -197,7 +198,12 @@ function Editor({ slug, token, unsaved, readonly }) {
                 slug === "about"
                   ? []
                   : await Promise.all(rows.map((row) => uploadable(row.photo))),
-              details: rows.map((row) => toDetails(slug, row)),
+              details: await uploadMedia(
+                slug,
+                token,
+                rows.map((row) => toDetails(slug, row)),
+                (done, total) => report(`Uploading file ${done} of ${total}…`),
+              ),
             }
           : {
               items: values
@@ -215,6 +221,7 @@ function Editor({ slug, token, unsaved, readonly }) {
         },
         body: JSON.stringify(data),
       });
+      forgetUploads();
       if (!response.ok) {
         const { detail } = await response.json().catch(() => ({}));
         if (response.status === 422 && Number.isInteger(detail?.entry)) {
@@ -230,8 +237,13 @@ function Editor({ slug, token, unsaved, readonly }) {
         rows.map((row) => row.key),
       );
       report("Published to " + sections[slug] + ".");
-    } catch {
-      report("Connection lost. Check the public page before retrying.");
+    } catch (error) {
+      report(
+        error.status === 413
+          ? "Clip storage is full. Remove a clip from an older event, publish, then try again."
+          : failures[error.status] ||
+              "Connection lost. Check the public page before retrying.",
+      );
     } finally {
       setSaving(false);
     }
@@ -292,7 +304,7 @@ function Editor({ slug, token, unsaved, readonly }) {
           <footer>
             <button type="submit">
               {processing
-                ? "Preparing photo…"
+                ? "Preparing files…"
                 : saving
                   ? "Publishing…"
                   : "Publish changes"}

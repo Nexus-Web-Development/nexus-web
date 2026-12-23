@@ -19,7 +19,10 @@ try {
   async function publish(title) {
     await input.fill(title);
     await admin.getByText("Publish changes").click();
-    await expect(admin.getByRole("status")).toHaveText("Published to Events.");
+    // The first publish also uploads every built-in clip and photo.
+    await expect(admin.getByRole("status")).toHaveText("Published to Events.", {
+      timeout: 30000,
+    });
   }
   try {
     await publish("Live preview test");

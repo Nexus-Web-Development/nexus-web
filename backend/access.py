@@ -88,6 +88,12 @@ def current(db: DB, auth: Bearer, request: Request):
 User = Annotated[dict, Depends(current)]
 
 
+def can_publish(user, slug):
+    return user["role"] in ("super_admin", "admin") or (
+        user["role"] == "editor" and slug in user["sections"]
+    )
+
+
 def require_owner(user: User):
     if user["role"] != "super_admin":
         raise HTTPException(403)

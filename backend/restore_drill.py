@@ -15,7 +15,14 @@ def snapshot(db):
         table: db.execute(
             sql.SQL("SELECT * FROM {} ORDER BY 1").format(sql.Identifier(table))
         ).fetchall()
-        for table in ("alembic_version", "pages", "page_images", "members", "activity")
+        for table in (
+            "alembic_version",
+            "pages",
+            "page_images",
+            "page_media",
+            "members",
+            "activity",
+        )
     }
 
 
