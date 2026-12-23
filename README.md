@@ -181,7 +181,17 @@ Found a security problem? Please [report it privately](SECURITY.md).
 
 ## The people behind it
 
-<a href="https://github.com/Nexus-Web-Development/nexus-web/graphs/contributors"><img src="https://contrib.rocks/image?repo=Nexus-Web-Development/nexus-web&max=100" alt="Contributors to Nexus"></a>
+<!-- New contributor? Copy a line and change the GitHub username in all four places. -->
+<a href="https://github.com/JayDev-27"><img src="https://github.com/JayDev-27.png?size=128" width="64" height="64" alt="JayDev-27" title="JayDev-27"></a>
+<a href="https://github.com/Kaustav5505g"><img src="https://github.com/Kaustav5505g.png?size=128" width="64" height="64" alt="Kaustav5505g" title="Kaustav5505g"></a>
+<a href="https://github.com/Arxana04"><img src="https://github.com/Arxana04.png?size=128" width="64" height="64" alt="Arxana04" title="Arxana04"></a>
+<a href="https://github.com/lakshya-agrawal254"><img src="https://github.com/lakshya-agrawal254.png?size=128" width="64" height="64" alt="lakshya-agrawal254" title="lakshya-agrawal254"></a>
+<a href="https://github.com/SynthReaper"><img src="https://github.com/SynthReaper.png?size=128" width="64" height="64" alt="SynthReaper" title="SynthReaper"></a>
+<a href="https://github.com/vivanx27-afk"><img src="https://github.com/vivanx27-afk.png?size=128" width="64" height="64" alt="vivanx27-afk" title="vivanx27-afk"></a>
+<a href="https://github.com/Rashmi-builds"><img src="https://github.com/Rashmi-builds.png?size=128" width="64" height="64" alt="Rashmi-builds" title="Rashmi-builds"></a>
+<a href="https://github.com/Tejas-Narula"><img src="https://github.com/Tejas-Narula.png?size=128" width="64" height="64" alt="Tejas-Narula" title="Tejas-Narula"></a>
+
+[See everyone's contributions](https://github.com/Nexus-Web-Development/nexus-web/graphs/contributors)
 
 ## Say hello
 
