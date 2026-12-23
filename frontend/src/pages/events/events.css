@@ -1,0 +1,1092 @@
+/* Hero: the globe from Home, half off the page like a planet from orbit. */
+
+.nx-ev-sky {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+}
+
+.nx-ev-sky img {
+  position: absolute;
+  top: 50%;
+  right: max(-16vw, -260px);
+  width: clamp(640px, 76vw, 1180px);
+  max-width: none;
+  /* The still has a dark square around the planet. */
+  mask-image: radial-gradient(circle closest-side, #000 86%, transparent 99%);
+  filter: brightness(0.82);
+  transform: translateY(-46%);
+  animation: nx-ev-approach 1.8s var(--ease) backwards;
+}
+
+.nx-ev-sky::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background:
+    linear-gradient(0deg, #000, transparent 20%),
+    linear-gradient(rgba(0, 0, 0, 0.7) 90px, transparent 240px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.75) 22%, transparent 58%);
+}
+
+@keyframes nx-ev-approach {
+  from {
+    opacity: 0;
+    transform: translateY(-42%) scale(0.94);
+  }
+}
+
+/* Hero: event footage in tall leaning panels. */
+
+.nx-ev-wall {
+  position: absolute;
+  inset: 0 -4vw 0 -6vw;
+  z-index: -2;
+  display: flex;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.nx-ev-wall > div {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  transform: skewX(-7deg);
+  animation: nx-ev-drop 1.3s calc(var(--i) * 110ms) var(--ease) backwards;
+}
+
+.nx-ev-wall > div:nth-child(even) {
+  --from: 100%;
+}
+
+.nx-ev-wall > :is(.is-clip, :last-child) {
+  flex: 1.35;
+}
+
+.nx-ev-wall :is(img, video) {
+  position: absolute;
+  top: 0;
+  left: -22%;
+  width: 144%;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+  transform: skewX(7deg);
+}
+
+.nx-ev-wall::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background:
+    linear-gradient(0deg, #000 2%, rgba(0, 0, 0, 0.5) 34%, transparent 62%),
+    linear-gradient(rgba(0, 0, 0, 0.82) 70px, transparent 260px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.86) 16%, transparent 72%);
+}
+
+@keyframes nx-ev-drop {
+  from {
+    clip-path: inset(0 0 100%);
+    transform: skewX(-7deg) translateY(calc(var(--from, -100%) * 0.2));
+  }
+}
+
+.nx-page-hero-events {
+  min-height: min(94svh, 940px);
+}
+
+.nx-page-hero-events .nx-actions {
+  align-items: center;
+}
+
+.nx-page-hero-events .nx-ev-pill {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+/* Small round control used across the page. */
+
+.nx-ev-pill {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 40px;
+  padding: 8px 16px;
+  color: #d2d2da;
+  font-family: inherit;
+  font-size: 13.5px;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--line2);
+  border-radius: 999px;
+  cursor: pointer;
+  transition:
+    color 0.3s,
+    background 0.3s,
+    border-color 0.3s;
+}
+
+.nx-ev-pill.nx-mono {
+  font-family: var(--f-mono);
+  font-size: 11px;
+}
+
+.nx-ev-pill .nx-mono {
+  color: var(--cyan);
+  font-size: 10.5px;
+}
+
+.nx-ev-pill:focus-visible {
+  border-radius: 999px;
+}
+
+.nx-ev-pill:hover {
+  color: var(--text);
+  border-color: rgba(60, 200, 255, 0.6);
+}
+
+.nx-ev-pill[aria-pressed="true"] {
+  color: var(--text);
+  background: rgba(60, 200, 255, 0.12);
+  border-color: var(--cyan);
+}
+
+/* A whole poster over a blurred copy of itself */
+
+.nx-poster {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--bg0);
+}
+
+.nx-poster img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.nx-poster img:first-child {
+  object-fit: cover;
+  filter: blur(26px) brightness(0.5) saturate(1.2);
+  transform: scale(1.2);
+}
+
+.nx-poster-blank {
+  display: grid;
+  place-items: center;
+  color: rgba(255, 255, 255, 0.16);
+  font-size: 7rem;
+  font-weight: 600;
+  background: radial-gradient(circle at 70% 20%, #16263a, transparent 60%);
+}
+
+/* Upcoming */
+
+.nx-ev-upcoming {
+  background: var(--bg);
+}
+
+.nx-ev-wait {
+  height: 340px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  animation: nx-ev-wait 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes nx-ev-wait {
+  to {
+    opacity: 0.45;
+  }
+}
+
+/* Next event: words on the left, the dark room on the right */
+
+.nx-next {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(32px, 5vw, 80px);
+  align-items: center;
+  animation: nx-ev-in 0.6s var(--ease);
+}
+
+@keyframes nx-ev-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.nx-next-body {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+
+.nx-ev-state {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  color: var(--cyan);
+}
+
+.nx-ev-state i {
+  width: 8px;
+  height: 8px;
+  background: currentColor;
+  border-radius: 50%;
+  box-shadow: 0 0 12px currentColor;
+}
+
+.nx-ev-state .is-live {
+  color: #4ff0a0;
+}
+
+.nx-ev-state .is-over {
+  color: var(--dim);
+  box-shadow: none;
+}
+
+.nx-next h3 {
+  font-size: clamp(2.8rem, 7.4vw, 6.6rem);
+  font-weight: 600;
+  line-height: 0.9;
+  letter-spacing: -0.055em;
+  overflow-wrap: anywhere;
+}
+
+.nx-ev-text {
+  max-width: 54ch;
+  color: #c9c9d0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.nx-ev-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 40px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line2);
+}
+
+.nx-ev-facts dt {
+  color: var(--dim);
+  font-size: 10.5px;
+}
+
+.nx-ev-facts dd {
+  overflow-wrap: anywhere;
+}
+
+.nx-count {
+  display: grid;
+  grid-auto-columns: minmax(0, 118px);
+  grid-auto-flow: column;
+  justify-content: start;
+}
+
+.nx-count p {
+  display: grid;
+  gap: 4px;
+}
+
+.nx-count p:only-child {
+  width: max-content;
+}
+
+.nx-count p + p {
+  padding-left: 18px;
+  border-left: 1px solid var(--line2);
+}
+
+.nx-count b {
+  font-size: clamp(2.2rem, 4vw, 3.6rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.nx-count span {
+  color: var(--dim);
+  font-size: 10px;
+}
+
+.nx-next .nx-actions {
+  align-items: center;
+}
+
+.nx-ev-more {
+  align-items: center;
+  justify-self: start;
+  min-height: 44px;
+  padding: 0 10px;
+  font-family: inherit;
+  font-size: 15px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.nx-next figure {
+  position: relative;
+  width: min(100%, 500px);
+  margin: 0;
+  justify-self: end;
+}
+
+.nx-next figure .nx-ev-pill {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  background: rgba(5, 5, 6, 0.72);
+  backdrop-filter: blur(8px);
+}
+
+/* The torch */
+
+@property --beam {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 120px;
+}
+
+.nx-torch {
+  --beam: clamp(130px, 14vw, 200px);
+
+  position: relative;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  background: #000;
+  border: 1px solid var(--line2);
+  border-radius: 14px;
+  cursor: crosshair;
+  touch-action: pan-y;
+  transition: --beam 1.1s var(--ease);
+}
+
+.nx-torch.is-lit {
+  --beam: 1200px;
+
+  cursor: auto;
+}
+
+.nx-torch > .nx-poster img {
+  filter: brightness(0.17) saturate(0.6);
+}
+
+.nx-torch-beam {
+  position: absolute;
+  inset: 0;
+  mask-image: radial-gradient(
+    circle var(--beam) at var(--x, 60%) var(--y, 55%),
+    #000 52%,
+    rgba(0, 0, 0, 0.5) 78%,
+    transparent
+  );
+}
+
+.nx-torch:not(.is-lit) .nx-torch-beam img:last-child {
+  filter: brightness(1.2);
+}
+
+.nx-torch::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: radial-gradient(
+    circle calc(var(--beam) * 1.7) at var(--x, 60%) var(--y, 55%),
+    rgba(255, 232, 190, 0.2),
+    transparent
+  );
+  pointer-events: none;
+  transition: opacity 0.6s;
+}
+
+.nx-torch.is-lit::after {
+  opacity: 0;
+}
+
+/* The door opens once when the code is right. */
+.nx-next.is-solved figure::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: #ffe9d6;
+  border-radius: 14px;
+  opacity: 0;
+  animation: nx-ev-flash 1.2s ease-out;
+  pointer-events: none;
+}
+
+@keyframes nx-ev-flash {
+  from {
+    opacity: 0.9;
+    transform: scaleX(0.04);
+  }
+
+  30% {
+    opacity: 0.75;
+    transform: none;
+  }
+}
+
+/* The padlock */
+
+.nx-lock {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  gap: 18px;
+  align-items: center;
+  margin-top: 8px;
+  padding: 18px 22px;
+  background: var(--panel);
+  border: 1px solid var(--line2);
+  border-radius: 12px;
+  transition: border-color 0.5s;
+}
+
+.nx-lock.is-open {
+  border-color: var(--cyan);
+}
+
+.nx-lock-icon {
+  overflow: visible;
+  fill: none;
+  stroke: var(--dim);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.nx-lock.is-open .nx-lock-icon {
+  stroke: var(--cyan);
+}
+
+.nx-lock-shackle {
+  transform-origin: 24px 17px;
+  transition: transform 0.6s var(--ease);
+}
+
+.nx-lock.is-open .nx-lock-shackle {
+  transform: translateY(-3px) rotate(28deg);
+}
+
+.nx-lock-text .nx-mono {
+  margin-bottom: 4px;
+  color: var(--cyan);
+  font-size: 10.5px;
+}
+
+.nx-lock-text {
+  overflow-wrap: anywhere;
+}
+
+.nx-lock-wheels {
+  display: flex;
+  gap: 6px;
+}
+
+.nx-wheel {
+  display: grid;
+  width: 44px;
+}
+
+.nx-wheel button {
+  display: grid;
+  place-items: center;
+  height: 28px;
+  padding: 0;
+  color: var(--dim);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.nx-wheel button:hover {
+  color: var(--cyan);
+}
+
+.nx-wheel button svg {
+  width: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.nx-wheel [role="spinbutton"] {
+  height: 48px;
+  overflow: hidden;
+  background: linear-gradient(#000, #1b1b21 50%, #000);
+  border: 1px solid var(--line2);
+  border-radius: 6px;
+}
+
+.nx-wheel span {
+  display: block;
+  transition: transform 0.35s var(--ease);
+}
+
+.nx-wheel i {
+  display: grid;
+  place-items: center;
+  height: 46px;
+  font-family: var(--f-mono);
+  font-size: 1.4rem;
+  font-style: normal;
+}
+
+/* Everything scheduled after it */
+
+.nx-queue {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+  margin-top: clamp(32px, 4vw, 56px);
+}
+
+.nx-queue button {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  padding: 18px 20px;
+  color: var(--dim);
+  font: inherit;
+  text-align: left;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  cursor: pointer;
+  transition:
+    color 0.3s,
+    border-color 0.3s;
+}
+
+.nx-queue button:is(:hover, [aria-pressed="true"]) {
+  color: var(--text);
+  border-color: var(--cyan);
+}
+
+.nx-queue strong {
+  font-size: 1.15rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.nx-queue .nx-mono {
+  font-size: 10.5px;
+}
+
+/* The ring of pictures. Its base styles are in home.css. */
+
+.nx-ev-moments {
+  overflow: hidden;
+  background: var(--bg0);
+}
+
+.nx-ev-moments .nx-head {
+  margin-bottom: clamp(40px, 5vw, 72px);
+}
+
+/* Room for the label above each card. */
+.nx-ev-moments .nx-ring-stage {
+  height: calc(var(--cw) * 0.95 + 44px);
+}
+
+.nx-ev-moments .nx-ring-card video {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(calc(0.62 + var(--focus) * 0.42));
+  pointer-events: none;
+}
+
+.nx-ev-moments .is-active {
+  cursor: pointer;
+}
+
+.nx-ev-moments .is-portrait img {
+  position: absolute;
+  inset: 0;
+  object-fit: contain;
+}
+
+.nx-ev-moments .is-portrait img:first-child {
+  object-fit: cover;
+  filter: blur(22px) brightness(0.45);
+  transform: scale(1.2);
+}
+
+/* Flight path */
+
+.nx-ev-path {
+  background: var(--bg2);
+  border-top: 1px solid var(--line);
+}
+
+.nx-fp-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 24px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.nx-fp-bar > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.nx-fp-key {
+  display: flex;
+  gap: 24px;
+  color: var(--dim);
+  font-size: 10.5px;
+}
+
+.nx-fp-key span::before {
+  display: inline-block;
+  width: 26px;
+  margin-right: 10px;
+  vertical-align: middle;
+  content: "";
+  border-top: 2px solid var(--cyan);
+}
+
+.nx-fp-key span + span::before {
+  border-top: 2px dashed var(--faint);
+}
+
+.nx-fp-view {
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  background:
+    radial-gradient(70% 90% at 50% 45%, rgba(47, 107, 255, 0.13), transparent),
+    #040609;
+  border: 1px solid var(--line2);
+  border-radius: 14px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line2) transparent;
+}
+
+.nx-fp-map {
+  position: relative;
+}
+
+.nx-fp-map > canvas,
+.nx-fp-map > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.nx-fp-grid {
+  stroke: rgba(255, 255, 255, 0.05);
+}
+
+.nx-fp-window {
+  fill: rgba(60, 200, 255, 0.07);
+}
+
+.nx-fp-ahead,
+.nx-fp-flown {
+  fill: none;
+  stroke-width: 2;
+}
+
+.nx-fp-ahead {
+  stroke: rgba(255, 255, 255, 0.3);
+  stroke-dasharray: 3 8;
+  stroke-linecap: round;
+}
+
+.nx-fp-flown {
+  stroke: var(--cyan);
+  filter: drop-shadow(0 0 7px rgba(60, 200, 255, 0.75));
+}
+
+.nx-js [data-reveal] .nx-fp-map > svg {
+  clip-path: inset(0 100% 0 0);
+}
+
+.nx-js .is-in[data-reveal] .nx-fp-map > svg {
+  clip-path: inset(0);
+  animation: nx-fp-draw 2s 0.25s var(--ease) backwards;
+}
+
+@keyframes nx-fp-draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+.nx-fp-node path {
+  stroke: rgba(255, 255, 255, 0.28);
+}
+
+.nx-fp-node circle {
+  fill: rgba(60, 200, 255, 0.18);
+}
+
+.nx-fp-node circle:last-child {
+  fill: #fff;
+}
+
+.nx-fp-now path {
+  fill: #0b2836;
+  stroke: #dff5ff;
+  stroke-width: 1.2;
+}
+
+.nx-fp-now circle {
+  fill: none;
+  stroke: var(--cyan);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nx-fp-ping 2.6s ease-out infinite;
+}
+
+@keyframes nx-fp-ping {
+  from {
+    opacity: 0.9;
+    transform: scale(0.6);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+}
+
+.nx-fp-now text {
+  fill: var(--cyan);
+  font-family: var(--f-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-anchor: middle;
+  text-transform: uppercase;
+}
+
+.nx-fp-map li {
+  position: absolute;
+}
+
+.nx-fp-map li button {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 12px;
+  width: 100%;
+  height: 104px;
+  padding: 8px;
+  overflow: hidden;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  background: rgba(10, 13, 18, 0.88);
+  border: 1px solid var(--line2);
+  border-radius: 10px;
+  cursor: pointer;
+  transition:
+    border-color 0.3s,
+    transform 0.4s var(--ease);
+}
+
+.nx-fp-map li button:is(:hover, :focus-visible) {
+  border-color: var(--cyan);
+  transform: translateY(-3px);
+}
+
+.nx-fp-map li :is(img, i) {
+  width: 100%;
+  height: 86px;
+  object-fit: cover;
+  border-radius: 5px;
+}
+
+.nx-fp-map li i {
+  display: grid;
+  place-items: center;
+  font-size: 2rem;
+  font-style: normal;
+  background: var(--bg3);
+}
+
+.nx-fp-map li button > span {
+  display: grid;
+  align-content: center;
+  gap: 5px;
+}
+
+.nx-fp-map strong {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.nx-fp-map small {
+  color: var(--dim);
+  font-size: 9.5px;
+}
+
+.nx-fp-map .is-ahead {
+  color: var(--cyan);
+}
+
+.nx-fp-months {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  padding-block: 12px;
+  color: var(--dim);
+  font-size: 10.5px;
+  text-align: center;
+  border-top: 1px solid var(--line);
+}
+
+.nx-fp-none {
+  position: absolute;
+  top: 60px;
+  right: 0;
+  left: 0;
+  color: var(--dim);
+  text-align: center;
+}
+
+.nx-fp-loose {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-top: 20px;
+}
+
+.nx-fp-loose p {
+  color: var(--dim);
+}
+
+/* Briefing */
+
+.nx-brief {
+  width: min(1080px, 100% - 2 * var(--gutter));
+  max-width: none;
+  max-height: calc(100dvh - 48px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--text);
+  background: var(--bg2);
+  border: 1px solid var(--line2);
+  border-radius: 14px;
+  animation: nx-ev-open 0.45s var(--ease);
+}
+
+.nx-brief::backdrop {
+  background: rgba(0, 0, 0, 0.82);
+  backdrop-filter: blur(10px);
+}
+
+@keyframes nx-ev-open {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+
+.nx-brief-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
+}
+
+.nx-brief figure {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 600px;
+  margin: 0;
+}
+
+.nx-brief-screen {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  animation: nx-ev-in 0.4s;
+}
+
+.nx-brief-clip {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.nx-brief-strip {
+  display: flex;
+  gap: 6px;
+  padding: 10px;
+  overflow-x: auto;
+  background: #000;
+  scrollbar-width: thin;
+}
+
+.nx-brief-strip button {
+  position: relative;
+  flex: 0 0 64px;
+  height: 64px;
+  padding: 0;
+  overflow: hidden;
+  background: none;
+  border: 1px solid var(--line2);
+  border-radius: 6px;
+  opacity: 0.6;
+  cursor: pointer;
+  transition: opacity 0.3s;
+}
+
+.nx-brief-strip button:is(:hover, [aria-pressed="true"]) {
+  border-color: var(--cyan);
+  opacity: 1;
+}
+
+.nx-brief-strip img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.nx-brief-strip span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 14px;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.nx-brief-body {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: clamp(22px, 3.4vw, 44px);
+}
+
+.nx-brief-top,
+.nx-brief-foot {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nx-brief-foot {
+  margin-top: auto;
+}
+
+.nx-brief-foot > div {
+  display: flex;
+  gap: 8px;
+}
+
+.nx-brief h2 {
+  font-size: clamp(2rem, 4vw, 3.4rem);
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 900px) {
+  .nx-ev-sky img {
+    top: 0;
+    right: -34vw;
+    width: max(108vw, 480px);
+    transform: translateY(-4%);
+    animation: none;
+  }
+
+  .nx-ev-sky::after {
+    background:
+      linear-gradient(0deg, #000 30%, rgba(0, 0, 0, 0.45) 62%, transparent),
+      linear-gradient(rgba(0, 0, 0, 0.75) 130px, transparent 230px);
+  }
+
+  /* Three panels fill a phone. The rest stay out of the way unloaded. */
+  .nx-ev-wall > div:nth-last-child(n + 4) {
+    display: none;
+  }
+
+  .nx-ev-wall::after {
+    background:
+      linear-gradient(0deg, #000 14%, rgba(0, 0, 0, 0.62) 52%, transparent 82%),
+      linear-gradient(rgba(0, 0, 0, 0.8) 90px, transparent 220px);
+  }
+
+  .nx-next {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nx-next figure {
+    order: -1;
+    justify-self: center;
+    width: min(100%, 420px);
+  }
+}
+
+@media (max-width: 700px) {
+  .nx-brief-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nx-brief figure {
+    min-height: 0;
+  }
+
+  .nx-brief-screen {
+    flex: none;
+    aspect-ratio: 1;
+  }
+}
+
+@media (max-width: 560px) {
+  .nx-ev-moments .nx-ring {
+    --cw: 80vw;
+  }
+
+  .nx-lock {
+    grid-template-columns: 32px minmax(0, 1fr);
+  }
+
+  .nx-lock-wheels {
+    grid-column: 1 / -1;
+    justify-content: center;
+  }
+
+  .nx-count p + p {
+    padding-left: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nx-fp-now circle,
+  .nx-next.is-solved figure::after {
+    animation: none;
+  }
+}

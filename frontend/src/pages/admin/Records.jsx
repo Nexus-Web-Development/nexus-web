@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { imageUrl } from "../../lib/api.js";
+import { imageUrl, mediaUrl } from "../../lib/api.js";
+import { CLIP_SECONDS, prepareClip } from "../../lib/clip.js";
 import { preparePhoto } from "../../lib/photo.js";
 
 /** Names, limits and choices match backend/records.py. */
@@ -27,6 +28,23 @@ export const collections = {
       { name: "venue", label: "Venue", max: 120 },
       { name: "registration_url", label: "Registration link", type: "url" },
       { name: "summary", label: "Summary", type: "long", max: 1500 },
+      { name: "video", label: "Clip", type: "clip" },
+      { name: "photos", label: "Event photos", type: "photos", max: 8 },
+      { name: "recap_url", label: "Recap link", type: "url" },
+      {
+        name: "lock_clue",
+        label: "Puzzle clue",
+        max: 200,
+        hint: "Optional. Visitors work out a code to open a padlock beside the next event. Anyone can look the code up, so keep prizes out of it.",
+      },
+      {
+        name: "lock_code",
+        label: "Puzzle code",
+        max: 5,
+        pattern: "[0-9]{3,5}",
+        rule: "Use 3 to 5 digits",
+      },
+      { name: "lock_reward", label: "Message when it opens", max: 300 },
     ],
   },
   projects: {
@@ -62,7 +80,6 @@ export const collections = {
           ["executive", "Executive committee"],
           ["core", "Core committee"],
           ["head", "Team head"],
-          ["web", "Website team"],
           ["member", "Member"],
         ],
       },
@@ -81,6 +98,8 @@ export function toDetails(slug, row) {
         .map(({ label, url }) => ({ label: label.trim(), url: url.trim() }))
         .filter(({ label, url }) => label || url);
       if (links.length) details[name] = links;
+    } else if (type === "clip" || type === "photos") {
+      if (value && value.length !== 0) details[name] = value;
     } else if (value?.trim()) details[name] = value.trim();
   }
   if (row.details.archived) details.archived = true;
@@ -89,6 +108,7 @@ export function toDetails(slug, row) {
 }
 
 function When({ label, value = "", onChange }) {
+  const [monthOnly, setMonthOnly] = useState(value.length === 7);
   const day = value.slice(0, 10);
   const time = value.slice(11, 16);
   const join = (nextDay, nextTime) =>
@@ -96,25 +116,162 @@ function When({ label, value = "", onChange }) {
   return (
     <fieldset className="when">
       <legend>{label}</legend>
-      <label>
-        Date
+      {monthOnly ? (
+        <label>
+          Month
+          {/* Safari and Firefox show this as text, so it needs a pattern. */}
+          <input
+            type="month"
+            value={value.slice(0, 7)}
+            min="2000-01"
+            max="2100-12"
+            placeholder="2027-03"
+            pattern="20[0-9]{2}-(0[1-9]|1[0-2])"
+            title="Year and month, like 2027-03"
+            onChange={(event) => onChange(event.target.value)}
+          />
+        </label>
+      ) : (
+        <>
+          <label>
+            Date
+            <input
+              type="date"
+              value={day}
+              min="2000-01-01"
+              max="2100-12-31"
+              onChange={(event) => join(event.target.value, time)}
+            />
+          </label>
+          <label>
+            Time in Jaipur
+            <input
+              type="time"
+              value={time}
+              disabled={!day}
+              onChange={(event) => join(day, event.target.value)}
+            />
+          </label>
+        </>
+      )}
+      <label className="check">
         <input
-          type="date"
-          value={day}
-          min="2000-01-01"
-          max="2100-12-31"
-          onChange={(event) => join(event.target.value, time)}
+          type="checkbox"
+          checked={monthOnly}
+          onChange={(event) => {
+            setMonthOnly(event.target.checked);
+            onChange(event.target.checked ? value.slice(0, 7) : "");
+          }}
+        />
+        Only the month is decided
+      </label>
+    </fieldset>
+  );
+}
+
+const local = (blob) => ({ blob, url: URL.createObjectURL(blob) });
+
+function ClipField({ label, value, onChange, busy }) {
+  const [state, setState] = useState("");
+  async function choose(input) {
+    const file = input.files[0];
+    input.value = "";
+    if (!file) return;
+    busy(true);
+    setState("Preparing the clip…");
+    try {
+      const clip = await prepareClip(file, (part) =>
+        setState(`Preparing the clip… ${Math.round(part * 100)}%`),
+      );
+      onChange(local(clip));
+      setState("");
+    } catch {
+      setState(
+        "This browser cannot read that video. Try an MP4, or Chrome or Safari. Nothing changed.",
+      );
+    } finally {
+      busy(false);
+    }
+  }
+  return (
+    <fieldset className="media wide">
+      <legend>{label}</legend>
+      {value && <video src={mediaUrl(value)} muted loop playsInline controls />}
+      <label>
+        {value ? "Replace clip" : "Add clip"}
+        <span>
+          Any phone video. It keeps the first {CLIP_SECONDS} seconds, without
+          sound, and is made smaller here first.
+        </span>
+        <input
+          type="file"
+          accept="video/*"
+          onChange={(event) => choose(event.target)}
         />
       </label>
+      {value && (
+        <button type="button" onClick={() => onChange(undefined)}>
+          Remove clip
+        </button>
+      )}
+      {state && <p role="alert">{state}</p>}
+    </fieldset>
+  );
+}
+
+function PhotosField({ label, value = [], max, onChange, busy }) {
+  const [error, setError] = useState("");
+  async function choose(input) {
+    const files = [...input.files].slice(0, max - value.length);
+    input.value = "";
+    setError("");
+    busy(true);
+    try {
+      const added = [];
+      for (const file of files) {
+        const data = await preparePhoto(file, false);
+        added.push(local(await (await fetch(data)).blob()));
+      }
+      onChange([...value, ...added]);
+    } catch {
+      setError("Choose JPG, PNG or WebP photos up to 10 MB. Nothing changed.");
+    } finally {
+      busy(false);
+    }
+  }
+  return (
+    <fieldset className="media wide">
+      <legend>{label}</legend>
+      {value.length > 0 && (
+        <ul>
+          {value.map((photo, index) => (
+            <li key={mediaUrl(photo)}>
+              <img src={mediaUrl(photo)} alt={"Event photo " + (index + 1)} />
+              <button
+                type="button"
+                onClick={() => onChange(value.filter((_, i) => i !== index))}
+              >
+                Remove photo {index + 1}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
       <label>
-        Time in Jaipur
+        Add photos
+        <span>
+          Up to {max}. They fill the slider and the event’s briefing. Ask people
+          before you publish their faces.
+        </span>
         <input
-          type="time"
-          value={time}
-          disabled={!day}
-          onChange={(event) => join(day, event.target.value)}
+          type="file"
+          multiple
+          accept="image/jpeg,image/png,image/webp"
+          disabled={value.length >= max}
+          onChange={(event) => choose(event.target)}
         />
       </label>
+      {error && <p role="alert">{error}</p>}
     </fieldset>
   );
 }
@@ -170,19 +327,23 @@ function Links({ value = [], onChange }) {
   );
 }
 
-function Field({ field, value, onChange }) {
-  const { label, type, max, options } = field;
+function Field({ field, value, onChange, busy }) {
+  const { label, type, max, options, pattern, rule, hint } = field;
   if (type === "when")
     return <When label={label} value={value} onChange={onChange} />;
   if (type === "links") return <Links value={value} onChange={onChange} />;
+  const media = { label, value, max, onChange, busy };
+  if (type === "clip") return <ClipField {...media} />;
+  if (type === "photos") return <PhotosField {...media} />;
   const props = {
     value: value ?? "",
     maxLength: max,
     onChange: (event) => onChange(event.target.value),
   };
   return (
-    <label className={type === "long" ? "wide" : undefined}>
+    <label className={type === "long" || hint ? "wide" : undefined}>
       {label}
+      {hint && <span>{hint}</span>}
       {options ? (
         <select {...props}>
           <option value="">Not set</option>
@@ -204,7 +365,7 @@ function Field({ field, value, onChange }) {
           maxLength={500}
         />
       ) : (
-        <input {...props} />
+        <input {...props} pattern={pattern} title={rule} />
       )}
     </label>
   );
@@ -226,6 +387,7 @@ function Entry({
   const [error, setError] = useState("");
   const name = row.text.trim() || "New " + noun;
   const archived = Boolean(row.details.archived);
+  const picture = slug === "events" ? "poster" : "photo";
   const edit = (name, value) =>
     actions.edit({ ...row, details: { ...row.details, [name]: value } });
 
@@ -321,6 +483,7 @@ function Entry({
             field={field}
             value={row.details[field.name]}
             onChange={(value) => edit(field.name, value)}
+            busy={busy}
           />
         ))}
         {slug !== "about" && (
@@ -329,7 +492,7 @@ function Entry({
               <img src={imageUrl(row.photo)} alt={"Photo for " + name} />
             )}
             <label>
-              {row.photo ? "Replace photo" : "Add photo"}
+              {(row.photo ? "Replace " : "Add ") + picture}
               <span>
                 {row.details.placeholder
                   ? "This is a stock photo. Replace it with the member’s own."
@@ -354,7 +517,7 @@ function Entry({
                   })
                 }
               >
-                Remove photo
+                Remove {picture}
               </button>
             )}
             {error && <p role="alert">{error}</p>}

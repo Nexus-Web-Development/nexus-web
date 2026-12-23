@@ -7,8 +7,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field
 
-from access import DB, User, log, read_only, router
+from access import DB, User, can_publish, log, read_only, router
 from images import save_images
+from media import keep_media
+from media import router as media_router
 from records import check_details, public
 
 load_dotenv()
@@ -21,6 +23,7 @@ async def check_write_access(request: Request):
 
 app = FastAPI(title="Nexus MUJ", dependencies=[Depends(check_write_access)])
 app.include_router(router)
+app.include_router(media_router)
 if origin := os.getenv("FRONTEND_ORIGIN"):
     app.add_middleware(
         CORSMiddleware,
@@ -76,9 +79,7 @@ def read_full_page(slug: str, db: DB, user: User):
 
 @app.put("/api/pages/{slug}", response_model=Page)
 def publish_page(slug: str, page: Page, db: DB, user: User):
-    if user["role"] not in ("super_admin", "admin") and not (
-        user["role"] == "editor" and slug in user["sections"]
-    ):
+    if not can_publish(user, slug):
         raise HTTPException(403)
     current = db.execute(
         "SELECT images, details, version FROM pages WHERE slug=%s FOR UPDATE", (slug,)
@@ -89,6 +90,8 @@ def publish_page(slug: str, page: Page, db: DB, user: User):
         raise HTTPException(409, "Page changed. Reload before publishing.")
     details = check_details(slug, page.items, page.details, current["details"])
     images = save_images(db, slug, page.items, page.images, current["images"])
+    if slug == "events":
+        keep_media(db, slug, details)
     log(db, user["email"], "Published", f"{slug} · revision {page.version + 1}")
     return db.execute(
         """

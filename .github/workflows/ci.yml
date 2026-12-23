@@ -80,15 +80,15 @@ jobs:
           npx playwright install --with-deps chromium
           ADMIN_TOKEN=$(openssl rand -hex 32) npm test
 
-      - name: Test static routes and capture mobile and desktop previews
+      - name: Build and serve the site for the next steps
         working-directory: frontend
         run: |
-          npm run build:pages
-          python -m http.server 4173 --bind 127.0.0.1 -d dist/pages &
-          server=$!
-          trap 'kill "$server"' EXIT
-          curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:4173/nexus-web/ > /dev/null
-          node tests/pages.mjs
+          npm run build
+          npx vite preview --host 127.0.0.1 --port 4173 --strictPort &
+          curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:4173/ > /dev/null
+      - name: Test every page and capture mobile and desktop previews
+        working-directory: frontend
+        run: node tests/pages.mjs
       - name: Save PR screenshots
         if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@v7
@@ -97,48 +97,11 @@ jobs:
           path: frontend/test-results/pages
           if-no-files-found: error
           retention-days: 14
-      - name: Verify live editing across origins
+      - name: Verify live editing on the built site
         working-directory: frontend
         run: |
           export ADMIN_TOKEN=$(openssl rand -hex 32)
-          export FRONTEND_ORIGIN=http://127.0.0.1:4174
-          export VITE_API_URL=http://127.0.0.1:8011
-          npm run build:pages -- --outDir dist/live/nexus-web
-          (cd ../backend && exec .venv/bin/uvicorn main:app --port 8011) &
-          api=$!
-          python -m http.server 4174 --bind 127.0.0.1 -d dist/live &
-          server=$!
-          trap 'kill "$server" "$api"' EXIT
-          curl -fsS --retry 5 --retry-connrefused "$VITE_API_URL/api/health"
+          (cd ../backend && exec .venv/bin/uvicorn main:app --port 8000) &
+          trap 'kill $(jobs -p)' EXIT
+          curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8000/api/health
           node tests/live.mjs
-      - name: Connect the main site to the club API
-        if: github.ref == 'refs/heads/main' && vars.VITE_API_URL != ''
-        working-directory: frontend
-        env:
-          VITE_API_URL: ${{ vars.VITE_API_URL }}
-        run: npm run build:pages
-      - name: Package public frontend
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        uses: actions/upload-pages-artifact@v5
-        with:
-          path: frontend/dist/pages/nexus-web
-
-  deploy:
-    name: Publish frontend to GitHub Pages
-    needs: [frontend, integration]
-    if: >-
-      github.ref == 'refs/heads/main' &&
-      (github.event_name == 'workflow_dispatch' ||
-      (github.event_name == 'push' && github.event.repository.has_pages))
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.publish.outputs.page_url }}
-    steps:
-      - name: Deploy tested site
-        id: publish
-        uses: actions/deploy-pages@v5

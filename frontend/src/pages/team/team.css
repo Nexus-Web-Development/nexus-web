@@ -1,57 +1,89 @@
-/* Hero: India at night, ray traced from NASA's Black Marble. */
+/* Hero: real photos of the team on a leaning wall. */
 
-.nx-team-sky {
+.nx-wall {
   position: absolute;
   inset: 0;
   z-index: -2;
   overflow: hidden;
+  perspective: 1500px;
+  perspective-origin: 30% 50%;
 }
 
-.nx-team-earth {
+.nx-wall-plane {
+  --w: clamp(300px, 32vw, 620px);
+
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 62% 100%;
-  transform-origin: 65% 100%;
-  animation: nx-team-approach 2.6s var(--ease) both;
+  top: 40%;
+  right: -4.5vw;
+  display: grid;
+  grid-template-columns: repeat(3, var(--w));
+  gap: clamp(10px, 1.1vw, 18px);
+  transform: translateY(-50%) rotateX(calc(9deg - var(--tilt-y, 0) * 5deg))
+    rotateY(calc(-17deg + var(--tilt-x, 0) * 6deg)) rotateZ(5deg);
 }
 
-@keyframes nx-team-approach {
+.nx-wall-plane > div {
+  display: grid;
+  gap: clamp(10px, 1.1vw, 18px);
+  align-content: start;
+  transform: translateY(calc(var(--way) * (3% + var(--scroll, 0) * 26%)));
+  animation: nx-wall-in 1.9s var(--ease) backwards;
+}
+
+.nx-wall-plane > div:nth-child(2) {
+  animation-delay: 0.12s;
+}
+
+.nx-wall-plane > div:nth-child(3) {
+  animation-delay: 0.24s;
+}
+
+@keyframes nx-wall-in {
   from {
     opacity: 0;
-    transform: scale(1.07) translateY(3%);
+    transform: translateY(calc(var(--way) * 45%));
   }
 }
 
-/* Keep the title readable over the Gulf coast. */
-.nx-team-sky::after {
+.nx-wall img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+/* Takes the colour out everywhere except around the light. */
+.nx-wall-grade {
+  position: absolute;
+  inset: 0;
+  background: #27405e;
+  mix-blend-mode: color;
+  mask-image: radial-gradient(
+    circle clamp(240px, 34vw, 560px) at var(--x, 72%) var(--y, 40%),
+    transparent 30%,
+    #000
+  );
+}
+
+/* Darkens the wall away from the light and behind the words. */
+.nx-wall::after {
   position: absolute;
   inset: 0;
   content: "";
   background:
-    linear-gradient(0deg, var(--bg), transparent 22%),
-    linear-gradient(90deg, rgba(0, 0, 0, 0.82) 8%, transparent 62%);
+    linear-gradient(0deg, var(--bg) 1%, transparent 26%),
+    linear-gradient(rgba(0, 0, 0, 0.9) 130px, transparent 270px),
+    linear-gradient(90deg, rgba(3, 5, 9, 0.95) 12%, transparent 56%),
+    radial-gradient(
+      circle clamp(320px, 48vw, 780px) at var(--x, 72%) var(--y, 40%),
+      transparent 35%,
+      rgba(3, 6, 12, 0.62)
+    );
 }
 
-.nx-team-sat {
-  position: absolute;
-  z-index: 1;
-  top: 14%;
-  right: 5%;
-  width: min(25vw, 360px);
-  filter: brightness(0.9) saturate(0.75);
-  animation: nx-team-drift 11s ease-in-out infinite alternate;
-}
-
-@keyframes nx-team-drift {
-  from {
-    transform: rotate(6deg);
-  }
-  to {
-    transform: translateY(16px) rotate(10deg);
-  }
+.nx-page-hero-team {
+  min-height: min(94svh, 940px);
 }
 
 /* Leadership */
@@ -467,25 +499,6 @@
   }
 }
 
-/* The junior web team, credited like the end of a film. */
-
-.nx-makers {
-  background: var(--bg2);
-}
-
-.nx-maker-grid {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-}
-
-.nx-maker-grid h3 {
-  font-size: clamp(1.05rem, 1.35vw, 1.25rem);
-}
-
-.nx-maker-grid p {
-  color: var(--dim);
-  font-size: 14px;
-}
-
 .nx-stand-in {
   padding-block: 22px;
   color: var(--dim);
@@ -493,29 +506,22 @@
 }
 
 @media (max-width: 900px) {
-  .nx-team-sat {
-    top: 150px;
-    right: 4%;
-    width: min(40vw, 300px);
-    opacity: 0.8;
+  .nx-wall-plane {
+    --w: 62vw;
+
+    top: 34%;
+    right: -34vw;
   }
 
-  .nx-team-earth {
-    object-position: 72% 100%;
-  }
-
-  .nx-team-sky::after {
-    background: linear-gradient(
-      0deg,
-      var(--bg),
-      rgba(0, 0, 0, 0.7) 32%,
-      rgba(0, 0, 0, 0.45) 62%,
-      transparent
-    );
-  }
-
-  .nx-maker-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .nx-wall::after {
+    background:
+      linear-gradient(
+        0deg,
+        var(--bg) 12%,
+        rgba(3, 5, 9, 0.78) 48%,
+        transparent 76%
+      ),
+      linear-gradient(rgba(0, 0, 0, 0.85) 120px, transparent 230px);
   }
 
   .nx-team-split {
@@ -536,7 +542,6 @@
 }
 
 @media (max-width: 700px) {
-  .nx-maker-grid,
   .nx-leader-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -560,97 +565,6 @@
   .nx-team-more > div {
     padding-left: 0;
   }
-}
-
-.nx-page-hero-team .nx-page-title,
-.nx-page-hero-team .nx-page-title em,
-.nx-section:is(.nx-leaders, .nx-crew-section, .nx-committees, .nx-makers)
-  :is(h2, h3),
-.nx-committees .nx-team-row h3 button {
-  font-family: "Chakra Petch", sans-serif;
-  font-style: normal;
-  font-weight: 600;
-}
-
-:is(
-    .nx-page-hero-team,
-    .nx-leaders,
-    .nx-crew-section,
-    .nx-committees,
-    .nx-makers
-  )
-  .nx-kicker
-  > span:first-child {
-  padding: 0;
-  border: 0;
-  white-space: nowrap;
-}
-
-:is(
-    .nx-page-hero-team,
-    .nx-leaders,
-    .nx-crew-section,
-    .nx-committees,
-    .nx-makers
-  )
-  .nx-kicker
-  > span:first-child::after {
-  content: " //";
-}
-
-.nx-page-hero-team .nx-page-title {
-  max-width: none;
-  font-size: clamp(40px, 5vw, 76px);
-  line-height: 0.98;
-  letter-spacing: normal;
-  text-transform: uppercase;
-}
-
-.nx-page-hero-team .nx-page-title em {
-  display: block;
-  color: var(--cyan);
-  font-size: 1.13em;
-  letter-spacing: normal;
-}
-
-.nx-page-hero-team .nx-page-title em::after {
-  content: "";
-  display: inline-block;
-  width: 2.4em;
-  height: 0.25em;
-  margin-left: 0.5em;
-  transform: skew(-40deg);
-  background: repeating-linear-gradient(
-    90deg,
-    currentColor 0 6px,
-    transparent 6px 10px
-  );
-  mask-image: linear-gradient(to right, black, transparent);
-}
-
-.nx-page-hero-team .nx-stop,
-:is(.nx-leaders, .nx-crew-section, .nx-committees, .nx-makers) h2 .nx-dot {
-  display: none;
-}
-
-:is(.nx-leaders, .nx-crew-section, .nx-committees, .nx-makers) h2 {
-  position: relative;
-  padding-left: 1.15em;
-  font-size: clamp(22px, 3.05vw, 46px);
-  line-height: 1.06;
-  letter-spacing: 0.025em;
-  text-transform: uppercase;
-}
-
-:is(.nx-leaders, .nx-crew-section, .nx-committees, .nx-makers) h2::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0.38em;
-  width: 0.21em;
-  height: 1em;
-  background: var(--cyan);
-  transform: skew(-38deg);
 }
 
 .nx-portrait {

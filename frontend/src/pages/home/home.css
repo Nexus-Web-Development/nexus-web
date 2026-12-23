@@ -1142,73 +1142,6 @@ a.nx-tick:hover .nx-tick-go {
   transform: none;
 }
 
-/* Manifesto */
-
-.nx-manifesto {
-  background:
-    radial-gradient(
-      50% 60% at 100% 0%,
-      rgba(255, 255, 255, 0.035),
-      transparent
-    ),
-    var(--bg);
-}
-
-.nx-manifesto-grid {
-  display: grid;
-  grid-template-columns: 180px 1fr 320px;
-  gap: clamp(24px, 4vw, 64px);
-  align-items: start;
-}
-
-.nx-manifesto-text {
-  font-size: clamp(1.55rem, 3vw, 2.75rem);
-  font-weight: 500;
-  line-height: 1.16;
-  letter-spacing: -0.025em;
-}
-
-.nx-manifesto-text span {
-  opacity: clamp(0.14, calc((var(--p, 0) - var(--w)) * 9 + 0.14), 1);
-  transition: opacity 0.2s linear;
-}
-
-.nx-file {
-  padding: 22px;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-}
-
-.nx-file-head {
-  display: flex;
-  justify-content: space-between;
-  padding-bottom: 14px;
-  color: var(--cyan);
-  border-bottom: 1px dashed var(--line2);
-}
-
-.nx-file dl {
-  display: grid;
-  margin: 6px 0 18px;
-}
-
-.nx-file dl > div {
-  display: grid;
-  gap: 2px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--line);
-}
-
-.nx-file dt {
-  color: var(--faint);
-  font-size: 10.5px;
-}
-
-.nx-file dd {
-  font-size: 15px;
-}
-
 /* The campus flight. The section is tall and its stage stays put, so
    scrolling moves the camera. */
 
@@ -2828,15 +2761,6 @@ a.nx-tick:hover .nx-tick-go {
     display: none;
   }
 
-  .nx-manifesto-grid {
-    grid-template-columns: 1fr 300px;
-  }
-
-  .nx-manifesto-grid .nx-kicker {
-    grid-column: 1 / -1;
-    margin-bottom: 0;
-  }
-
   .nx-track {
     grid-template-columns: 56px 1fr 1fr;
   }
@@ -2900,17 +2824,12 @@ a.nx-tick:hover .nx-tick-go {
   }
 
   .nx-head-split,
-  .nx-manifesto-grid,
   .nx-gs {
     grid-template-columns: 1fr;
   }
 
   .nx-head-split .nx-lede {
     justify-self: start;
-  }
-
-  .nx-file {
-    max-width: 420px;
   }
 
   .nx-track {

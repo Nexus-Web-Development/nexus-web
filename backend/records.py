@@ -23,7 +23,9 @@ JAIPUR = timezone(timedelta(hours=5, minutes=30))
 
 
 def check_when(value: str) -> str:
-    """Accept a date, or a date and time with an explicit offset."""
+    """Accept a month, a date, or a date and time with an explicit offset."""
+    if re.fullmatch(r"\d{4}-\d{2}", value):
+        return date.fromisoformat(value + "-01").isoformat()[:7]
     if re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
         return date.fromisoformat(value).isoformat()
     moment = datetime.fromisoformat(value)
@@ -71,15 +73,28 @@ class Event(Record):
     venue: Label | None = None
     summary: Summary | None = None
     registration_url: Url | None = None
+    # Ids from page_media. The poster stays in the page's `images`.
+    video: Annotated[int, Field(ge=1, le=2147483647)] | None = None
+    photos: list[Annotated[int, Field(ge=1, le=2147483647)]] = Field(
+        default_factory=list, max_length=8
+    )
+    recap_url: Url | None = None
+    # A small puzzle on the page. The code is public, so never hide a secret
+    # or a prize behind it.
+    lock_clue: Annotated[str, Field(min_length=1, max_length=200)] | None = None
+    lock_code: Annotated[str, Field(pattern=r"^[0-9]{3,5}$")] | None = None
+    lock_reward: Annotated[str, Field(min_length=1, max_length=300)] | None = None
 
     @model_validator(mode="after")
-    def check_order(self):
+    def check_event(self):
+        if bool(self.lock_clue) != bool(self.lock_code):
+            raise ValueError("The puzzle needs both a clue and a code")
         if not self.ends_at:
             return self
         if not self.starts_at:
             raise ValueError("Add a start before an end")
         # Both values are ISO strings in Jaipur time, so text order is time
-        # order. Compare days only when either one has no time.
+        # order. Compare only as far as both of them go.
         size = min(len(self.starts_at), len(self.ends_at))
         if self.ends_at[:size] < self.starts_at[:size]:
             raise ValueError("The event ends before it starts")

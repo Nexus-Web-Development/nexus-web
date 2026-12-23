@@ -1,3 +1,52 @@
+/* Hero: the Nexus sign switches on when the page opens. */
+
+.contact-sign {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+
+.contact-sign img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 100% 40%;
+  animation: contact-power 1.5s 0.15s linear backwards;
+}
+
+/* Two dips, below the three flashes a second that can harm people. */
+@keyframes contact-power {
+  0% {
+    filter: brightness(0);
+  }
+
+  30% {
+    filter: brightness(0.7);
+  }
+
+  45% {
+    filter: brightness(0.25);
+  }
+
+  100% {
+    filter: none;
+  }
+}
+
+.contact-sign::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background:
+    linear-gradient(0deg, #000, transparent 30%),
+    linear-gradient(rgba(0, 0, 0, 0.75) 60px, transparent 190px),
+    linear-gradient(75deg, rgba(0, 0, 0, 0.9) 28%, transparent 52%);
+}
+
+.nx-page-hero-contact {
+  min-height: min(94svh, 940px);
+}
+
 .contact-message {
   background: var(--bg);
 }
@@ -361,5 +410,16 @@
     grid-column: 2;
     align-self: start;
     font-size: 14px;
+  }
+}
+
+@media (max-width: 900px) {
+  .contact-sign img {
+    height: auto;
+    aspect-ratio: 3 / 4;
+  }
+
+  .contact-sign::after {
+    background: linear-gradient(0deg, #000 30%, transparent 62%);
   }
 }

@@ -1,6 +1,6 @@
 /**
- * A link to an element on this page. GitHub Pages uses hash routes, where a
- * plain `#section` link would leave the page, so this scrolls instead.
+ * A link to an element on this page. It scrolls and moves focus there,
+ * and leaves the address and the Back button alone.
  */
 export default function JumpLink({ to, children, ...props }) {
   function jump(event) {

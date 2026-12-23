@@ -62,7 +62,7 @@ export async function checkShell(page, root, slugs) {
   for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     const open = async (slug) => {
-      await page.goto(root + "#/" + slug);
+      await page.goto(root + slug);
       await page.reload();
       await expect(page.locator("h1")).toBeAttached();
       await page.evaluate(() => document.fonts.ready);

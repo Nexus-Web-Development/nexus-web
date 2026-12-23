@@ -6,22 +6,18 @@ const browser = await chromium.launch({
 });
 try {
   const page = await browser.newPage();
-  const root = process.env.PAGES_URL ?? "http://127.0.0.1:4173/nexus-web/";
-  const api = [];
+  const root = process.env.SITE_URL ?? "http://127.0.0.1:4173/";
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (message) => {
     if (message.type() === "error") errors.push(message.text());
   });
-  page.on("request", (r) => {
-    if (new URL(r.url()).pathname.includes("/api/")) api.push(r.url());
-  });
   for (const slug of ["", "about", "team", "events", "projects", "contact"]) {
-    await page.goto(root + "#/" + slug);
+    await page.goto(root + slug);
     await page.reload();
     await expect(page.locator("nav a.active")).toHaveAttribute(
       "href",
-      "#/" + slug,
+      "/" + slug,
     );
     await expect(page.locator("h1")).toBeVisible();
     for (const width of [390, 1440]) {
@@ -32,7 +28,7 @@ try {
       });
     }
   }
-  await page.goto(root + "#/contact");
+  await page.goto(root + "contact");
   for (const [name, href] of [
     [/^\+91 78980 40053/, "tel:+917898040053"],
     [/^\+91 86270 83330/, "tel:+918627083330"],
@@ -58,18 +54,18 @@ try {
   await page.locator(".contact-form [type=submit]").click();
   await expect(page.locator(".contact-status")).toHaveCount(0);
 
-  // In-page links must not change the route, which also lives in the hash.
+  // In-page links must not change the address.
   for (const slug of ["", "contact", "events", "projects", "team"]) {
-    await page.goto(root + "#/" + slug);
+    await page.goto(root + slug);
     await page.reload();
     await expect(page.locator("h1")).toBeVisible();
     await page.keyboard.press("Tab");
     await page.keyboard.press("Enter");
     await expect(page.locator("main")).toBeFocused();
-    await expect(page).toHaveURL(root + "#/" + slug);
+    await expect(page).toHaveURL(root + slug);
   }
   await page.getByRole("link", { name: "Explore committees" }).click();
-  await expect(page).toHaveURL(root + "#/team");
+  await expect(page).toHaveURL(root + "team");
   await expect(
     page.getByRole("heading", { name: "Committees" }),
   ).toBeInViewport();
@@ -77,7 +73,7 @@ try {
   for (const slug of ["", "about", "team", "events", "projects", "contact"])
     for (const width of [375, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto(root + "#/" + slug);
+      await page.goto(root + slug);
       await expect(page.locator("h1")).toBeVisible();
       expect(
         await page.evaluate(
@@ -103,15 +99,16 @@ try {
     });
     await plain.goto(root);
     await expect(plain.locator(".nx-earth-fallback")).toBeVisible();
-    await plain.goto(root + "#/about");
+    await plain.goto(root + "about");
     await expect(plain.locator("h1")).toBeVisible();
   } finally {
     await slow.close();
   }
 
-  await page.goto(root + "#/admin");
-  await expect(page).toHaveURL(root + "#/");
-  expect(api).toEqual([]);
+  await page.goto(root + "missions");
+  await expect(page).toHaveURL(root + "projects");
+  await page.goto(root + "no-such-page");
+  await expect(page).toHaveURL(root);
   expect(errors).toEqual([]);
 } finally {
   await browser.close();

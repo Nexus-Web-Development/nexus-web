@@ -1,0 +1,300 @@
+/* Mission brief: a statement with pictures set in the line, and a crew pass. */
+
+.nx-mb {
+  --pad: clamp(88px, 12vw, 168px);
+
+  background:
+    radial-gradient(46% 60% at 82% 34%, rgba(47, 107, 255, 0.13), transparent),
+    var(--bg);
+}
+
+.nx-mb-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: clamp(40px, 6vw, 104px);
+}
+
+.nx-mb h2 {
+  line-height: 1.55;
+}
+
+.nx-mb-text {
+  font-size: clamp(1.95rem, 4vw, 3.5rem);
+  font-weight: 500;
+  line-height: 1.13;
+  letter-spacing: -0.035em;
+  text-wrap: pretty;
+}
+
+/* --on runs from 0 to 1 as the reader reaches a word. */
+.nx-mb-word,
+.nx-mb-key {
+  --on: clamp(0, calc((var(--p, 0) - var(--w)) * 9), 1);
+}
+
+.nx-mb-word {
+  opacity: calc(0.16 + 0.84 * var(--on));
+}
+
+.nx-mb-key .nx-mb-word {
+  font-family: var(--f-serif);
+  font-size: 1.1em;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: transparent;
+  background: linear-gradient(100deg, #bfeaff, var(--cyan) 45%, #7aa5ff);
+  background-clip: text;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  padding-block: 0.12em;
+}
+
+.nx-mb-pic {
+  position: relative;
+  display: inline-block;
+  width: 1.72em;
+  height: 0.8em;
+  margin-right: 0.2em;
+  vertical-align: -0.08em;
+  border-radius: 1em;
+  box-shadow: inset 0 0 0 1px var(--line2);
+}
+
+.nx-mb-pic img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 0.4em;
+  opacity: var(--on);
+  clip-path: inset(0 calc(50% - 50% * var(--on)) round 0.4em);
+  transform-origin: 0 100%;
+  transition:
+    transform 0.55s var(--ease),
+    border-radius 0.55s var(--ease),
+    box-shadow 0.55s var(--ease);
+}
+
+@media (hover: hover) {
+  .nx-mb-key:hover {
+    position: relative;
+    z-index: 2;
+  }
+
+  .nx-mb-key:hover .nx-mb-pic img {
+    border-radius: 0.12em;
+    clip-path: none;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+    transform: translateY(-112%) scale(2.7);
+  }
+}
+
+.nx-mb-more {
+  margin-top: clamp(32px, 4vw, 52px);
+}
+
+/* The pass. Its script moves it with --x, --y, --turn and --sway. */
+
+.nx-pass {
+  position: relative;
+  z-index: 3;
+  margin-top: calc(-1 * var(--pad));
+  perspective: 1200px;
+}
+
+.nx-pass-strap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+}
+
+.nx-pass-strap path {
+  stroke: url("#nx-pass-fade");
+  stroke-width: 30;
+  filter: drop-shadow(0 0 0.6px rgba(140, 200, 255, 0.9));
+}
+
+.nx-pass-strap text {
+  font-size: 9.5px;
+  letter-spacing: 0.22em;
+  fill: var(--cyan);
+}
+
+.nx-pass-card {
+  position: relative;
+  width: min(100%, 320px);
+  margin: calc(var(--pad) + 24px) auto 0;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  transform: translate(var(--x, 0), var(--y, 0)) rotate(var(--turn, 0rad))
+    rotateX(calc((0.5 - var(--fy, 0.5)) * 12deg))
+    rotateY(calc((var(--fx, 0.5) - 0.5) * 18deg + var(--sway, 0deg)));
+  transform-origin: 50% 0;
+}
+
+.is-held .nx-pass-card {
+  cursor: grabbing;
+}
+
+.nx-pass-clip {
+  position: absolute;
+  top: -20px;
+  left: 50%;
+  z-index: 1;
+  width: 44px;
+  height: 38px;
+  margin-left: -22px;
+  background: linear-gradient(
+    100deg,
+    #4b525d,
+    #dfe5ec 38%,
+    #8d96a3 60%,
+    #3c434d
+  );
+  border-radius: 7px 7px 12px 12px;
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.6);
+}
+
+.nx-pass-clip::after {
+  position: absolute;
+  inset: 11px 8px 14px;
+  content: "";
+  background: #0b0e13;
+  border-radius: 6px;
+}
+
+.nx-pass-face {
+  position: relative;
+  padding: 34px 20px 20px;
+  overflow: hidden;
+  background: linear-gradient(165deg, #1a1f29, #0b0d12 46%, #10141c);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 22px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 40px 80px -20px rgba(0, 0, 0, 0.9),
+    0 0 70px -20px rgba(60, 200, 255, 0.35);
+}
+
+.nx-pass-head {
+  display: flex;
+  justify-content: space-between;
+  color: var(--cyan);
+}
+
+.nx-pass-face img {
+  width: 100%;
+  margin-top: 14px;
+  border-radius: 12px;
+  aspect-ratio: 5 / 4;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.nx-pass-face dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 16px;
+  margin: 18px 0;
+}
+
+/* The two short facts share a row. */
+.nx-pass-face dl > div:nth-child(1) {
+  order: 1;
+}
+
+.nx-pass-face dl > div:nth-child(5) {
+  order: 2;
+}
+
+.nx-pass-face dl > div:nth-child(n + 2):nth-child(-n + 4) {
+  grid-column: 1 / -1;
+  order: 3;
+}
+
+.nx-pass-face dt {
+  color: #9a9aa6;
+  font-size: 10px;
+}
+
+.nx-pass-face dd {
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.nx-pass-code {
+  display: block;
+  height: 26px;
+  opacity: 0.75;
+  background:
+    repeating-linear-gradient(90deg, #dfe8f2 0 2px, transparent 2px 5px),
+    repeating-linear-gradient(90deg, #dfe8f2 0 3px, transparent 3px 11px),
+    repeating-linear-gradient(90deg, #dfe8f2 0 1px, transparent 1px 7px);
+}
+
+/* Foil: colours slide across the pass as it turns. */
+.nx-pass-foil {
+  --at: calc(50% + (var(--fx, 0.5) - 0.5) * 90% + var(--shine, 0) * 60%);
+
+  position: absolute;
+  inset: 0;
+  opacity: 0.55;
+  background:
+    radial-gradient(
+      circle at calc(var(--fx, 0.5) * 100%) calc(var(--fy, 0.5) * 100%),
+      rgba(255, 255, 255, 0.22),
+      transparent 46%
+    ),
+    linear-gradient(
+        115deg,
+        transparent 34%,
+        rgba(60, 200, 255, 0.5) 43%,
+        rgba(138, 107, 255, 0.5) 49%,
+        rgba(255, 122, 200, 0.28) 54%,
+        transparent 66%
+      )
+      var(--at) 0 / 260% 100%;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.nx-pass-hint {
+  display: none;
+  margin-top: 26px;
+  color: var(--faint);
+  text-align: center;
+}
+
+.is-live .nx-pass-hint {
+  display: block;
+}
+
+@media (max-width: 1100px) {
+  .nx-mb-grid {
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 40px;
+  }
+}
+
+@media (max-width: 900px) {
+  .nx-mb-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .nx-pass {
+    margin-top: 0;
+  }
+
+  .nx-pass-card {
+    margin-top: 150px;
+  }
+}

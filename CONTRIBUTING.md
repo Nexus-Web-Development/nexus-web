@@ -10,7 +10,7 @@ git pull --ff-only
 git switch -c feat/3-about-page
 ```
 
-Keep one outcome per PR. Use `feat/`, `fix/`, `docs/` or `chore/` and include the issue number. Start with the [local setup](README.md). Keep public page changes inside that page's folder under `frontend/src/pages`. The shared header and footer are [locked](docs/FRONTEND.md#building-another-page): a PR that changes them fails its checks unless the frontend lead adds the `header-footer` label. Public pages follow the [UI/UX guide](docs/FRONTEND.md), with Home as the benchmark; attach desktop and mobile screenshots to visual PRs.
+Keep one outcome per PR. Use `feat/`, `fix/`, `docs/` or `chore/` and include the issue number. Start with the [local setup](README.md). Keep public page changes inside that page's folder under `frontend/src/pages`. The header and footer are [shared by every page](docs/FRONTEND.md#building-another-page), so ask the frontend lead before changing them. Public pages follow the [UI/UX guide](docs/FRONTEND.md), with Home as the benchmark; attach desktop and mobile screenshots to visual PRs.
 
 ## Run the checks
 

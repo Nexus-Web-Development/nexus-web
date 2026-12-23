@@ -36,6 +36,20 @@ const forms = {
     },
     shown: ["Radio"],
   },
+  Events: {
+    add: "+ Add event",
+    name: "Event name",
+    async fill(row) {
+      const starts = row.getByRole("group", { name: "Starts" });
+      await starts.getByLabel("Date").fill("2099-01-10");
+      await starts.getByLabel("Time in Jaipur").fill("14:00");
+      await row.getByLabel("Venue").fill("Test lobby");
+      await row
+        .getByLabel("Registration link")
+        .fill("https://example.org/register");
+    },
+    shown: ["10 January 2099", "2:00 pm IST", "Test lobby", "Register"],
+  },
   Projects: {
     add: "+ Add project",
     name: "Project name",
@@ -60,7 +74,7 @@ for (const [section, form] of Object.entries(forms)) {
     await expect(row.getByLabel(form.name)).toBeFocused();
     await row.getByLabel(form.name).fill("Test entry");
     await form.fill(row);
-    const file = row.locator("input[type=file]");
+    const file = row.locator(".entry-photo input[type=file]");
     await file.setInputFiles({
       name: "test.png",
       mimeType: "image/png",
@@ -73,10 +87,22 @@ for (const [section, form] of Object.entries(forms)) {
     const open = async () => {
       await visitor.goto("/" + section.toLowerCase());
       await expect(visitor.locator("h1")).toBeVisible();
+      // Events shows one upcoming event in full and lists the others.
+      const listed = visitor.locator("#upcoming ol button", {
+        hasText: "Test entry",
+      });
+      if (section === "Events") {
+        await expect(visitor.locator("#upcoming article")).toBeVisible();
+        if (await listed.count()) await listed.click();
+      }
     };
     await open();
     const entry = visitor
-      .locator("main :is(li, article, .nx-crew-row)")
+      .locator(
+        section === "Events"
+          ? "#upcoming article"
+          : "main :is(li, article, .nx-crew-row)",
+      )
       .filter({ hasText: "Test entry" })
       .first();
     for (const text of form.shown) await expect(entry).toContainText(text);
@@ -109,7 +135,7 @@ for (const [section, form] of Object.entries(forms)) {
     await showPhoto();
     await expect(image).toHaveAttribute("src", /api\/images/);
     expect(await image.getAttribute("src")).not.toEqual(before);
-    await row.getByRole("button", { name: "Remove photo" }).click();
+    await row.getByRole("button", { name: /^Remove (photo|poster)$/ }).click();
     await publish(page, section);
     await open();
     await expect(entry).toBeVisible();
@@ -222,52 +248,6 @@ test("manage achievements and goals separately on About Us", async ({
   await publish(page, section);
 });
 
-test("publish, archive and delete a typed event", async ({ page }) => {
-  test.skip(!process.env.ADMIN_TOKEN, "Use a disposable migrated database");
-  // The Events page is not built yet (#5), so check what visitors can read.
-  const published = async () => {
-    const content = await (await page.request.get("/api/pages/events")).json();
-    const index = content.items.indexOf("Test entry");
-    return index < 0
-      ? null
-      : { ...content.details[index], photo: Boolean(content.images[index]) };
-  };
-  await openEditor(page, "Events");
-  await page.getByRole("button", { name: "+ Add event" }).click();
-  const row = page.locator(".entry").last();
-  await row.getByLabel("Event name").fill("Test entry");
-  const starts = row.getByRole("group", { name: "Starts" });
-  await starts.getByLabel("Date").fill("2099-01-10");
-  await starts.getByLabel("Time in Jaipur").fill("14:00");
-  await row.getByLabel("Venue").fill("Test lobby");
-  await row
-    .getByLabel("Registration link")
-    .fill("https://example.org/register");
-  await row.locator("input[type=file]").setInputFiles({
-    name: "test.png",
-    mimeType: "image/png",
-    buffer: await page.locator("h1").screenshot(),
-  });
-  await expect(row.locator("img")).toBeVisible();
-  await publish(page, "Events");
-  expect(await published()).toEqual({
-    starts_at: "2099-01-10T14:00+05:30",
-    venue: "Test lobby",
-    registration_url: "https://example.org/register",
-    photo: true,
-  });
-  await row.getByRole("button", { name: "Archive" }).click();
-  await publish(page, "Events");
-  expect(await published()).toBeNull();
-  await row.getByRole("button", { name: "Restore to page" }).click();
-  await publish(page, "Events");
-  expect(await published()).toMatchObject({ venue: "Test lobby" });
-  page.once("dialog", (dialog) => dialog.accept());
-  await row.getByRole("button", { name: "Delete entry" }).click();
-  await publish(page, "Events");
-  expect(await published()).toBeNull();
-});
-
 test("reorder entries and keep keyboard focus", async ({ page }) => {
   test.skip(!process.env.ADMIN_TOKEN, "Use a disposable migrated database");
   await openEditor(page, "Projects");
@@ -292,6 +272,93 @@ test("reorder entries and keep keyboard focus", async ({ page }) => {
     await page.getByRole("button", { name: "Delete entry" }).click();
   }
   await publish(page, "Projects");
+});
+
+test("an event takes a clip, photos, a month and a puzzle", async ({
+  page,
+}) => {
+  test.skip(!process.env.ADMIN_TOKEN, "Use a disposable migrated database");
+  await openEditor(page, "Events");
+  await page.getByRole("button", { name: "+ Add event" }).click();
+  const row = page.locator(".entry").last();
+  await row.getByLabel("Event name").fill("Clip night");
+  const starts = row.getByRole("group", { name: "Starts" });
+  await starts.getByLabel("Only the month is decided").check();
+  await starts.getByLabel("Month", { exact: true }).fill("2099-03");
+  await row.getByLabel("Puzzle clue").fill("Seven, then eight, then nine");
+  await row.getByLabel("Puzzle code").fill("789");
+  await row.getByLabel("Message when it opens").fill("The door is open");
+  // Record a clip here, so the test needs no video file or licensed codec.
+  const clip = await page.evaluate(async () => {
+    const { document, MediaRecorder } = globalThis;
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 64;
+    const pen = canvas.getContext("2d");
+    const recorder = new MediaRecorder(canvas.captureStream(30), {
+      mimeType: "video/webm",
+    });
+    const chunks = [];
+    recorder.ondataavailable = ({ data }) => chunks.push(data);
+    const stopped = new Promise((resolve) => (recorder.onstop = resolve));
+    recorder.start();
+    const timer = setInterval(() => {
+      pen.fillStyle = `hsl(${performance.now() % 360} 90% 50%)`;
+      pen.fillRect(0, 0, 64, 64);
+    }, 30);
+    await new Promise((resolve) => setTimeout(resolve, 800));
+    clearInterval(timer);
+    recorder.stop();
+    await stopped;
+    const bytes = new Uint8Array(await new Blob(chunks).arrayBuffer());
+    return btoa(String.fromCharCode(...bytes));
+  });
+  await row.getByLabel("Add clip").setInputFiles({
+    name: "clip.webm",
+    mimeType: "video/webm",
+    buffer: Buffer.from(clip, "base64"),
+  });
+  await expect(row.locator("video")).toBeVisible({ timeout: 20_000 });
+  const photo = await page.locator("h1").screenshot();
+  await row.getByLabel("Add photos").setInputFiles(
+    ["one.png", "two.png"].map((name) => ({
+      name,
+      mimeType: "image/png",
+      buffer: photo,
+    })),
+  );
+  await expect(row.getByAltText(/^Event photo/)).toHaveCount(2);
+  await publish(page, "Events");
+
+  await page.goto("/events?event=clip-night");
+  const brief = page.getByRole("dialog", { name: "Clip night" });
+  await expect(brief).toContainText("March 2099");
+  await expect(brief).toContainText("To be announced");
+  const video = brief.locator("video");
+  await expect(video).toHaveAttribute("src", /api\/media\/\d+$/);
+  await expect.poll(() => video.evaluate((el) => el.currentTime)).not.toBe(0);
+  await brief.getByRole("button", { name: "Photo, 2 of 3" }).click();
+  await expect(brief.locator(".nx-poster img").last()).toHaveAttribute(
+    "src",
+    /api\/media\/\d+$/,
+  );
+  await page.keyboard.press("Escape");
+  await page.locator("#upcoming ol button", { hasText: "Clip night" }).click();
+  const stage = page.locator("#upcoming article");
+  for (const digit of [1, 2, 3])
+    await stage
+      .getByRole("spinbutton", { name: `Digit ${digit} of 3` })
+      .press(String(digit + 6));
+  await expect(stage).toContainText("The door is open");
+
+  // Removing the clip and deleting the event leaves nothing behind.
+  await openEditor(page, "Events");
+  await row.locator(".entry-toggle").click();
+  await expect(starts.getByLabel("Month", { exact: true })).toHaveValue(
+    "2099-03",
+  );
+  page.once("dialog", (dialog) => dialog.accept());
+  await row.getByRole("button", { name: "Delete entry" }).click();
+  await publish(page, "Events");
 });
 
 test("invalid entries are not published and are pointed out", async ({
@@ -329,9 +396,7 @@ test("invalid entries are not published and are pointed out", async ({
   await expect(row.getByLabel("Event name")).toHaveValue("Backwards");
 });
 
-test("a listed member gets a new name, role, section and photo", async ({
-  page,
-}) => {
+test("a listed member gets a new name, role and photo", async ({ page }) => {
   test.skip(!process.env.ADMIN_TOKEN, "Use a disposable migrated database");
   await openEditor(page, "Team");
   const row = page.locator(".entry").first();
@@ -339,7 +404,6 @@ test("a listed member gets a new name, role, section and photo", async ({
   await expect(row).toContainText("This is a stock photo");
   await row.getByLabel("Full name").fill("Renamed Member");
   await row.getByLabel("Role or team").fill("Website lead");
-  await row.getByLabel("Section").selectOption("web");
   await row.locator("input[type=file]").setInputFiles({
     name: "own.png",
     mimeType: "image/png",
@@ -349,7 +413,9 @@ test("a listed member gets a new name, role, section and photo", async ({
   await publish(page, "Team");
 
   await page.goto("/team");
-  const card = page.locator("#makers li").filter({ hasText: "Renamed Member" });
+  const card = page
+    .locator("#leadership li")
+    .filter({ hasText: "Renamed Member" });
   await expect(card).toContainText("Website lead");
   // Only a real photo is described as the person.
   await expect(card.getByRole("img", { name: "Renamed Member" })).toHaveCount(
@@ -357,7 +423,7 @@ test("a listed member gets a new name, role, section and photo", async ({
   );
   // Everyone else kept their built-in portrait.
   const portraits = page.locator("main li figure .nx-portrait");
-  await expect(portraits).toHaveCount(18);
+  await expect(portraits).toHaveCount(8);
   await expect(portraits.first().locator("img").first()).toHaveAttribute(
     "src",
     /api\/images/,
@@ -366,6 +432,58 @@ test("a listed member gets a new name, role, section and photo", async ({
   await card.locator("figure").hover({ position: { x: 24, y: 20 } });
   await expect(card.locator(".nx-portrait:hover")).toHaveCount(1);
   await expect(page.getByText("stock photos from Pexels")).toBeVisible();
+});
+
+test("an event opens, steps and closes by keyboard, link and Back", async ({
+  page,
+}) => {
+  await page.goto("/events");
+  const tile = page.getByRole("button", { name: /^Open Among Us/ });
+  await tile.focus();
+  await page.keyboard.press("Enter");
+  const brief = page.getByRole("dialog", { name: "Among Us: Coded Chaos" });
+  await expect(brief).toContainText("9 October 2026");
+  await expect(page).toHaveURL(/\?event=among-us-coded-chaos$/);
+  await page.keyboard.press("ArrowRight");
+  await expect(brief).toHaveCount(0);
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(tile).toBeFocused();
+
+  await page.goto("/events?event=among-us-coded-chaos");
+  await expect(brief).toBeVisible();
+  await brief.getByRole("button", { name: "Close", exact: true }).click();
+  await tile.focus();
+  await page.keyboard.press("Enter");
+  await expect(brief).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("the event slider moves by key, opens on Enter and can rest", async ({
+  page,
+}) => {
+  await page.goto("/events");
+  const ring = page.getByRole("group", { name: "Pictures from Nexus events" });
+  await ring.focus();
+  const title = page.locator(".nx-ring-caption strong");
+  const first = await title.textContent();
+  await page.keyboard.press("ArrowRight");
+  await expect(title).not.toHaveText(first);
+  const chosen = await title.textContent();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog", { name: chosen })).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  await page.getByRole("button", { name: "Pause motion" }).click();
+  await expect
+    .poll(() =>
+      page
+        .locator("main video")
+        .evaluateAll((clips) => clips.every((clip) => clip.paused)),
+    )
+    .toBe(true);
 });
 
 test("a wrong editor token is refused", async ({ page }) => {

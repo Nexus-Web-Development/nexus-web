@@ -3,7 +3,7 @@ const browser = await chromium.launch({
   channel: process.env.CI ? undefined : "chrome",
 });
 try {
-  const root = "http://127.0.0.1:4174/nexus-web/#/";
+  const root = process.env.SITE_URL ?? "http://127.0.0.1:4173/";
   const admin = await browser.newPage();
   const visitor = await browser.newPage();
   await admin.goto(root + "admin");
@@ -11,7 +11,7 @@ try {
   await admin.getByRole("button", { name: "Open editor" }).click();
   await admin.getByRole("button", { name: "Events" }).click();
   await expect(admin.locator("legend").first()).toContainText("Events");
-  await expect(admin.getByRole("link")).toHaveAttribute("href", "#/events");
+  await expect(admin.getByRole("link")).toHaveAttribute("href", "/events");
   const input = admin.getByLabel("Title", { exact: true });
   const original = await input.inputValue();
   await visitor.goto(root + "events");
@@ -19,7 +19,10 @@ try {
   async function publish(title) {
     await input.fill(title);
     await admin.getByText("Publish changes").click();
-    await expect(admin.getByRole("status")).toHaveText("Published to Events.");
+    // The first publish also uploads every built-in clip and photo.
+    await expect(admin.getByRole("status")).toHaveText("Published to Events.", {
+      timeout: 30000,
+    });
   }
   try {
     await publish("Live preview test");

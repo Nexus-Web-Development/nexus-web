@@ -53,7 +53,7 @@ Keep cyan to accents. A page should not have large cyan or blue areas.
 | `--f-mono`    | JetBrains Mono Variable         | Labels, metadata, numbers (`.nx-mono`) |
 | `--f-serif`   | Instrument Serif (incl. italic) | Occasional editorial emphasis only     |
 
-The Team page alone sets its headings in Chakra Petch with a cyan slash instead of the dot (`pages/team/team.css`). Other pages keep the fonts above.
+Every page uses these three families and nothing else. Do not add a font package or load fonts from a CDN.
 
 The fonts are installed with `@fontsource` packages, so no third-party font CDN is needed. `SiteLayout` imports them.
 
@@ -97,7 +97,7 @@ Reuse these from `frontend/src/pages/home/` instead of rebuilding them.
 | `NexusSymbol` | `components/NexusSymbol.jsx`                           | The animated orbit logo; never stretch or recolour it              |
 | `Wordmark`    | `components/Wordmark.jsx`                              | NEXUS in the logo's own letterforms; do not retype NEXUS in a font |
 | `Starfield`   | `components/Starfield.jsx`                             | Subtle background stars for a page hero                            |
-| `OrbitRing`   | `components/OrbitRing.jsx`                             | Image carousels (accessible: drag, arrows, keyboard)               |
+| `OrbitRing`   | `components/OrbitRing.jsx`                             | Picture and clip sliders (accessible: drag, arrows, keyboard)      |
 | `HomeHeader`  | `components/HomeHeader.jsx`                            | Header with active link, mobile menu and focus handling            |
 
 These are in `frontend/src/components/`:
@@ -107,23 +107,39 @@ These are in `frontend/src/components/`:
 | `PageHero`    | The opening section: readout row, title, introduction, photo |
 | `SectionHead` | The numbered heading of every section                        |
 | `JumpLink`    | Links and buttons that scroll within the page                |
+| `Clip`        | Silent looping clips that load and play only on screen       |
 
 Heavy pieces (`EarthHorizon`, `LogoMatrix`, `GroundStation`) belong to Home. Other pages should not add another WebGL hero; a photograph with `Starfield` is enough.
 
 The Team page's committee constellation (`pages/team/constellation.js`), Home's live globe (`pages/home/lib/globe.js`) and Home's campus flight (`pages/home/campus/`) are the only three.js scenes. Each loads only when its section is near, draws nothing off screen, lowers its resolution on slow graphics and leaves a still image when WebGL fails, data saver is on or the device has no graphics card (`lib/graphics.js`). Call `canDraw3d()` before adding any other WebGL; drawing it on the processor can freeze the page. Home's hero follows the same rule, with `assets/earth/hero-still.webp` as its still. If its look changes, recapture `assets/earth/constellation.webp` or `assets/earth/globe-still.webp`.
 
+Home's Mission brief (`components/MissionBrief.jsx`) lights its words as they are read. Change the sentence and its pictures in `LINE`. The facts on the hanging pass (`CrewPass.jsx`) come from `clubFile` in `data.js`.
+
 Home's `Ticker` shows the updates that editors write as plain text. It picks artwork and a link from the words (`looks` in `components/Ticker.jsx`): add a line there, and a 216×144 thumbnail, for a new event.
+
+### Page openings
+
+Every page opens on something that belongs to Nexus, not a stock or space agency photo. Team shows real photos of the committee on a leaning wall (`pages/team/TeamWall.jsx`): replace a file in `pages/team/assets/wall/` to change one, 3:2 and at least 1080 px wide. Contact shows the Nexus sign, a still rendered from the logo's own shapes. Its three sizes are in `pages/contact/assets/`, with a portrait one for phones. A picture in a `backdrop` must be positioned absolutely, or it pushes the readout row down.
 
 ### Building another page
 
 About Us lives in `pages/about/`. In the editor, choose **About Us** to manage **What we do**, **Achievements** and **Our goals**. Each list has its own order. An entry without a `kind` is an activity, so older text entries still appear under **What we do**. A section disappears when its last entry is archived or deleted.
 
-Events currently has only the header and footer. Build it in `EventsPage.jsx` and keep its files in `pages/events/`.
+Events lives in `pages/events/`. Everything it shows comes from the **Events** form in the editor, so never write events into the page. Dates decide what is upcoming (`lib/events.js`, always Jaipur time), and registration opens the link an editor adds. The site has no registration form of its own because the API has nowhere to store one. `#/events?event=<name>` opens one event's briefing.
 
-**The header and footer are locked.** A page never renders its own, and never styles `.nx-header`, `.nx-footer` or anything inside them. Two checks hold this in place:
+| Part        | File             | What it shows                                                                                         |
+| ----------- | ---------------- | ----------------------------------------------------------------------------------------------------- |
+| Hero        | `moments.js`     | Clips and photos of past events, and the poster of the next one                                       |
+| Up next     | `NextUp.jsx`     | The next event. Its poster is lit by the pointer (`Torch.jsx`) and an optional puzzle opens a `Lock`  |
+| Relive it   | `moments.js`     | `OrbitRing` with up to 12 clips, photos and posters, taken from each event in turn                    |
+| Flight path | `FlightPath.jsx` | A college year, July to June, as a ground track. An event with only a month marks the whole month     |
+| Briefing    | `Briefing.jsx`   | Everything about one event, with its gallery and recap link                                           |
 
-- `tests/shell.mjs` compares the header and footer of every page, on phone and desktop, and fails if their text, links or look differ
-- The **Header and footer** workflow fails a PR that edits `SiteLayout.jsx`, `HomeHeader.jsx`, `HomeFooter.jsx`, `NexusSymbol.jsx`, `Wordmark.jsx` or `home.css`. For an intended change, the frontend lead adds the `header-footer` label
+An event works with a name alone. Its poster, clip, photos, date, puzzle and links are all optional, so check a new design without each of them. Anything that moves by itself must stop for **Pause motion**, for reduced motion and off screen.
+
+The starting events in `lib/content.js` use clips cut from the club's own Instagram reels, without their music. Keep a bundled clip silent, under 10 seconds, at most 960 px on its long side and below 700 KB.
+
+**The header and footer are shared.** A page never renders its own, and never styles `.nx-header`, `.nx-footer` or anything inside them. `tests/shell.mjs` compares them on every page, on phone and desktop, and fails if their text, links or look differ.
 
 Every public page renders inside [`SiteLayout`](../frontend/src/components/SiteLayout.jsx). It supplies Home's header, footer, fonts, tokens, skip link, page title and entrance animation. The page itself only renders sections.
 
@@ -156,7 +172,7 @@ export default function ExamplePage() {
 ```
 
 - Add the page to `pages` in `pages/home/data.js` and a lazy route in `App.jsx`, so visitors only download pages they open.
-- Link within a page with `JumpLink`. A plain `href="#id"` opens Home on GitHub Pages, because routes live in the hash there.
+- Link within a page with `JumpLink`. It moves keyboard focus too, and leaves the address alone.
 - Read editor content with `usePageContent(slug)` and `entriesOf(content)`. Wait for `ready` before drawing a list, so old content does not flash.
 - Put styles in one CSS file per page and prefix its classes. Colours and sizes come from the tokens.
 - Give an empty list a real section (`.nx-empty`) that tells visitors what to do next.
@@ -199,7 +215,7 @@ Today the shared bundle is about 69 KB of gzip JS and 13 KB of gzip CSS. Home ad
 - No new runtime dependencies for effects that CSS or a small component can do
 - Animations use `transform` and `opacity`; pause canvas loops off-screen (IntersectionObserver) and in hidden tabs
 - Cap canvas pixel ratio at 2 and set a pixel budget; use `createPace` (`pages/home/lib/pace.js`) to lower it on slow devices
-- Do not call the API on an interval unless `VITE_API_URL` is set (see `usePageContent`)
+- Only `usePageContent` calls the API on an interval, every 30 seconds on a visible tab of the built site
 
 ## Before you open a PR
 
@@ -207,5 +223,5 @@ Today the shared bundle is about 69 KB of gzip JS and 13 KB of gzip CSS. Home ad
 2. Tab through the page; every control is reachable and visible.
 3. Turn on reduced motion in the OS and reload.
 4. Block the API (stop the backend) and confirm the fallback copy renders.
-5. Run the frontend checks from [CONTRIBUTING.md](../CONTRIBUTING.md) and `node tests/pages.mjs` against `npm run build:pages`.
+5. Run the frontend checks from [CONTRIBUTING.md](../CONTRIBUTING.md) and `node tests/pages.mjs` against `npm run build` and `npx vite preview --port 4173`.
 6. Attach desktop and mobile screenshots to the PR and list image sources and licences.

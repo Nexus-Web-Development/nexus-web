@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { origin } from "../../lib/api.js";
 
 export async function request(path, token, body) {
-  const response = await fetch(origin + "/api/admin/" + path, {
+  const response = await fetch("/api/admin/" + path, {
     cache: "no-store",
     method: body ? (path === "members" ? "PUT" : "POST") : "GET",
     headers: {

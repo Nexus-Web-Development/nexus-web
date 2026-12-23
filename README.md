@@ -8,21 +8,22 @@
 
 Fly over our campus, track the space station from Jaipur, meet the team and find the next event.
 
-<a href="https://nexus-web-development.github.io/nexus-web/"><img src="https://img.shields.io/badge/%F0%9F%9B%B0%EF%B8%8F%20Visit%20the%20website%20%E2%86%92-36C5F0?style=for-the-badge" height="46" alt="Visit the website"></a>
+<a href="https://mujnexus.vercel.app"><img src="https://img.shields.io/badge/%F0%9F%9B%B0%EF%B8%8F%20Visit%20the%20website%20%E2%86%92-36C5F0?style=for-the-badge" height="46" alt="Visit the website"></a>
 
-[nexus-web-development.github.io/nexus-web](https://nexus-web-development.github.io/nexus-web/)
+[mujnexus.vercel.app](https://mujnexus.vercel.app)
 
 [![CI](https://github.com/Nexus-Web-Development/nexus-web/actions/workflows/ci.yml/badge.svg)](https://github.com/Nexus-Web-Development/nexus-web/actions/workflows/ci.yml)
 ![React 18](https://img.shields.io/badge/React_18-101522?logo=react)
 ![three.js](https://img.shields.io/badge/three.js-101522?logo=threedotjs)
+[![Vercel](https://img.shields.io/badge/Vercel-101522?logo=vercel)](https://mujnexus.vercel.app)
 ![Vite 8](https://img.shields.io/badge/Vite_8-101522?logo=vite)
 ![FastAPI](https://img.shields.io/badge/FastAPI-101522?logo=fastapi)
 ![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL_17-101522?logo=postgresql&logoColor=68caff)
 [![MIT license](https://img.shields.io/badge/License-MIT-101522)](LICENSE)
 
-[**Home**](https://nexus-web-development.github.io/nexus-web/) · [**Team**](https://nexus-web-development.github.io/nexus-web/#/team) · [**Projects**](https://nexus-web-development.github.io/nexus-web/#/projects) · [**Events**](https://nexus-web-development.github.io/nexus-web/#/events) · [**Contact**](https://nexus-web-development.github.io/nexus-web/#/contact)
+[**Home**](https://mujnexus.vercel.app) · [**About Us**](https://mujnexus.vercel.app/about) · [**Team**](https://mujnexus.vercel.app/team) · [**Events**](https://mujnexus.vercel.app/events) · [**Projects**](https://mujnexus.vercel.app/projects) · [**Contact**](https://mujnexus.vercel.app/contact)
 
-<a href="https://nexus-web-development.github.io/nexus-web/"><img src="assets/hero.gif" width="800" alt="The Nexus home page: a satellite above the NEXUS logo, which lights up under the pointer, with Earth on the horizon"></a>
+<a href="https://mujnexus.vercel.app"><img src="assets/hero.gif" width="800" alt="The Nexus home page: a satellite above the NEXUS logo, which lights up under the pointer, with Earth on the horizon"></a>
 
 </div>
 
@@ -45,27 +46,38 @@ Scroll, and a satellite scans Manipal University Jaipur into view. The camera dr
 </tr>
 </table>
 
+## Relive our events
+
+A torch follows your pointer over the next event's poster, and a small padlock puzzle opens it. Below, clips and photos from past events turn in a ring you can drag.
+
 <div align="center">
-<img src="assets/pages.gif" width="640" alt="The Team, Projects and Contact pages">
+<img src="assets/events.gif" width="720" alt="The Events page: a light moves over the Escape Room poster, then a ring of event clips and photos turns">
 </div>
 
-## What's inside
+## Every page
 
-| Page | Status | What it does |
-| --- | --- | --- |
-| Home | Ready | Campus flight, live space station globe, club news and events |
-| Team | Ready | Leadership, crew and the committee constellation |
-| Projects | Ready | What members build, and how to pitch an idea |
-| Contact | Ready | Every club channel, a message form and common questions |
-| About Us | [In progress](https://github.com/Nexus-Web-Development/nexus-web/issues/3) | The club's story |
-| Events | [In progress](https://github.com/Nexus-Web-Development/nexus-web/issues/5) | Upcoming and past events |
-| Editor | Ready | Club members update the site without touching code |
+<table>
+<tr>
+<td width="50%" valign="top"><a href="https://mujnexus.vercel.app"><img src="assets/page-home.webp" alt="The Home page: a satellite above the NEXUS logo and Earth"></a><br><b><a href="https://mujnexus.vercel.app">Home</a></b><br>The campus flight, a live space station globe, club news and the next event.</td>
+<td width="50%" valign="top"><a href="https://mujnexus.vercel.app/about"><img src="assets/page-about.webp" alt="The About Us page: students around the lit NEXUS sign"></a><br><b><a href="https://mujnexus.vercel.app/about">About Us</a></b><br>What the club does, what it has achieved and where it is heading.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="https://mujnexus.vercel.app/team"><img src="assets/page-team.webp" alt="The Team page: a leaning wall of club photos"></a><br><b><a href="https://mujnexus.vercel.app/team">Team</a></b><br>Leadership, the crew, and every committee as a satellite above Earth.</td>
+<td width="50%" valign="top"><a href="https://mujnexus.vercel.app/events"><img src="assets/page-events.webp" alt="The Events page: slanted strips of event clips and a poster"></a><br><b><a href="https://mujnexus.vercel.app/events">Events</a></b><br>What is next, clips and photos from past events, and a flight path of the college year.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="https://mujnexus.vercel.app/projects"><img src="assets/page-projects.webp" alt="The Projects page: a small satellite before flight"></a><br><b><a href="https://mujnexus.vercel.app/projects">Projects</a></b><br>What members build, and how to pitch an idea.</td>
+<td width="50%" valign="top"><a href="https://mujnexus.vercel.app/contact"><img src="assets/page-contact.webp" alt="The Contact page: the lit NEXUS sign over a wet floor"></a><br><b><a href="https://mujnexus.vercel.app/contact">Contact Us</a></b><br>Every club channel, a message form and common questions.</td>
+</tr>
+</table>
+
+There is also an [editor](#update-the-site-without-code) for club members at `/admin`.
 
 Every page works on phones, by keyboard and with reduced motion. Where 3D is not available, a still image takes its place.
 
 ## Update the site without code
 
-[Sign in to the editor](https://nexus-web-development.github.io/nexus-web/#/admin) with an approved Google account. Events, projects and team members each have their own form with photos, dates and links. If two people edit the same page, the second is warned before anything is overwritten.
+[Sign in to the editor](https://mujnexus.vercel.app/admin) with an approved Google account. Events, projects and team members each have their own form with photos, dates and links. Events also take clips and a puzzle. If two people edit the same page, the second is warned before anything is overwritten.
 
 <div align="center">
 <img src="assets/editor.webp" width="720" alt="The page editor with an event open: name, start and end, venue, registration link, summary and poster">
@@ -82,12 +94,14 @@ Every page works on phones, by keyboard and with reduced motion. Where 3D is not
 
 ```mermaid
 flowchart LR
-  V[Visitor] --> P[Website<br>GitHub Pages]
-  E[Club editor] -->|Google sign-in| P
-  P --> A[API<br>FastAPI on Render]
+  V[Visitor] --> W[Website<br>React on Vercel]
+  E[Club editor] -->|Google sign-in| W
+  W -->|"/api"| A[API<br>FastAPI on Render]
   A --> D[(PostgreSQL<br>on Neon)]
-  G[Push to main] --> C[Tests] --> P
+  G[Pull request] --> C[Tests and review] --> M[main] --> W
 ```
+
+Vercel publishes every change that reaches `main`. It also passes `/api` to Render, so visitors only ever use one address. The [hosting guide](docs/HOSTING.md) has the setup.
 
 If the API is asleep or down, visitors still see the site with its built-in content. On the free plan, the API can take about a minute to wake up.
 
@@ -141,11 +155,11 @@ Photos can be JPG, PNG or WebP up to 10 MB. Published photos are public, and the
 From `frontend/`, with Chrome installed:
 
 ```sh
-npm run build:pages
-python3 -m http.server 4173 --bind 127.0.0.1 -d dist/pages
+npm run build
+npx vite preview --host 127.0.0.1 --port 4173
 ```
 
-Open [the local copy](http://127.0.0.1:4173/nexus-web/). In another terminal, `node tests/pages.mjs` checks every page and saves screenshots.
+Open [the local copy](http://127.0.0.1:4173/). In another terminal, `node tests/pages.mjs` checks every page and saves screenshots.
 
 </details>
 
@@ -153,7 +167,7 @@ Open [the local copy](http://127.0.0.1:4173/nexus-web/). In another terminal, `n
 
 1. Pick an [open issue](https://github.com/Nexus-Web-Development/nexus-web/issues) and read [CONTRIBUTING.md](CONTRIBUTING.md).
 2. Building a page? Follow the [UI/UX guide](docs/FRONTEND.md). Home sets the standard.
-3. Keep your work in your page's own folder. The header and footer are shared by every page and [locked](docs/FRONTEND.md#building-another-page).
+3. Keep your work in your page's own folder. The header and footer are [shared by every page](docs/FRONTEND.md#building-another-page).
 4. Open a pull request. Its checks attach phone and desktop screenshots of every page.
 
 | Folder | What is there |
