@@ -53,7 +53,7 @@ Keep cyan to accents. A page should not have large cyan or blue areas.
 | `--f-mono`    | JetBrains Mono Variable         | Labels, metadata, numbers (`.nx-mono`) |
 | `--f-serif`   | Instrument Serif (incl. italic) | Occasional editorial emphasis only     |
 
-The Team page alone sets its headings in Chakra Petch with a cyan slash instead of the dot (`pages/team/team.css`). Other pages keep the fonts above.
+Every page uses these three families and nothing else. Do not add a font package or load fonts from a CDN.
 
 The fonts are installed with `@fontsource` packages, so no third-party font CDN is needed. `SiteLayout` imports them.
 
@@ -118,7 +118,7 @@ Home's `Ticker` shows the updates that editors write as plain text. It picks art
 
 About Us lives in `pages/about/`. In the editor, choose **About Us** to manage **What we do**, **Achievements** and **Our goals**. Each list has its own order. An entry without a `kind` is an activity, so older text entries still appear under **What we do**. A section disappears when its last entry is archived or deleted.
 
-Events currently has only the header and footer. Build it in `EventsPage.jsx` and keep its files in `pages/events/`.
+Events lives in `pages/events/`. Everything it shows comes from the **Events** form in the editor, so never write events into the page. Dates decide what is upcoming (`lib/events.js`, always Jaipur time), and registration opens the link an editor adds. The site has no registration form of its own because the API has nowhere to store one. `#/events?event=<name>` opens one event's briefing.
 
 **The header and footer are locked.** A page never renders its own, and never styles `.nx-header`, `.nx-footer` or anything inside them. Two checks hold this in place:
 

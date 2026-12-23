@@ -62,7 +62,6 @@ export const collections = {
           ["executive", "Executive committee"],
           ["core", "Core committee"],
           ["head", "Team head"],
-          ["web", "Website team"],
           ["member", "Member"],
         ],
       },

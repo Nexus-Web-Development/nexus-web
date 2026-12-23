@@ -1,4 +1,3 @@
-import "@fontsource/chakra-petch/latin-600.css";
 import "./team.css";
 import JumpLink from "../../components/JumpLink.jsx";
 import PageHero, { SectionHead } from "../../components/PageHero.jsx";
@@ -82,24 +81,10 @@ export default function TeamPage() {
   const { content } = usePageContent("team");
   const people = entriesOf(content);
   const leaders = people.filter(({ group }) => group === "executive");
-  // The web team's heads and the TechOps lead are credited here as well.
-  const makers = [
-    ...people
-      .filter(
-        ({ group, role }) =>
-          ["core", "head"].includes(group) && /tech ?ops|web dev/i.test(role),
-      )
-      .map((person) =>
-        person.group === "head"
-          ? { ...person, role: person.role + " Head" }
-          : person,
-      ),
-    ...people.filter(({ group }) => group === "web"),
-  ];
-  const crew = ["core", "head", "member", undefined].flatMap((group) =>
+  const crew = ["core", "head", "web", "member", undefined].flatMap((group) =>
     people.filter((person) => person.group === group),
   );
-  const shown = [leaders.length, crew.length, true, makers.length];
+  const shown = [leaders.length, crew.length, true];
   const number = (section) =>
     String(shown.slice(0, section).filter(Boolean).length).padStart(2, "0");
 
@@ -183,37 +168,6 @@ export default function TeamPage() {
       )}
 
       <Committees index={number(3)} people={people} />
-
-      {makers.length > 0 && (
-        <section
-          className="nx-section nx-makers"
-          id="makers"
-          aria-labelledby="makers-title"
-        >
-          <div className="nx-wrap">
-            <SectionHead
-              id="makers-title"
-              index={number(4)}
-              label="Web development and TechOps"
-              title="Site makers"
-            >
-              <p className="nx-lede" data-reveal>
-                The students who designed, wrote and tested this website.
-              </p>
-            </SectionHead>
-            <ul className="nx-leader-grid nx-maker-grid">
-              {makers.map((person, index) => (
-                <Person
-                  key={person.key}
-                  person={person}
-                  index={index}
-                  code="WD"
-                />
-              ))}
-            </ul>
-          </div>
-        </section>
-      )}
 
       {people.some(({ placeholder }) => placeholder) && (
         <p className="nx-wrap nx-stand-in">

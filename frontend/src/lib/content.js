@@ -1,5 +1,6 @@
 import { editingEnabled, imageUrl, pageUrl } from "./api.js";
 import amongUs from "../pages/home/assets/events/among-us.webp";
+import designAThon from "../pages/home/assets/events/design-a-thon.webp";
 import sherlock from "../pages/home/assets/events/sherlock.webp";
 import upsideDown from "../pages/home/assets/events/upside-down-banner.webp";
 
@@ -17,7 +18,6 @@ const people = (group, entries) =>
     portraits[`../pages/team/assets/portraits/${photo}.webp`],
   ]);
 const finance = "Finance and Registration & Sponsorship and Curation";
-const web = "Junior web team";
 
 const roster = [
   ...people("executive", [
@@ -51,14 +51,6 @@ const roster = [
     ["Kaustav Paul", "Web Development", 20139530],
     ["Shaaz Adil", "Web Development", 19746166],
     ["Kaustav Halder", "Web Development", 7580940],
-  ]),
-  ...people("web", [
-    ["Jatin Pandey", web, 38889922],
-    ["Mahi Patni", web, 31241969],
-    ["Rashmi Raj", web, 30797803],
-    ["Aditya Goyal", web, 7580761],
-    ["Vivan Bhardwaj", web, 5715795],
-    ["Lakshya Agarwal", web, 20604359],
   ]),
 ];
 
@@ -95,6 +87,15 @@ const events = [
         "Our Stranger Things-inspired treasure hunt. Teams of one to four raced to crack codes and escape before the gate closed, for a ₹10,000 prize pool.",
     },
     upsideDown,
+  ],
+  [
+    "Design-A-Thon",
+    {
+      starts_at: "2026-02-07",
+      summary:
+        "A design contest by Nexus and LearnIT, powered by Unstop, with a ₹1 lakh prize pool.",
+    },
+    designAThon,
   ],
 ];
 
@@ -178,7 +179,7 @@ export const fallbackContent = {
     items: [],
   },
   events: {
-    title: "Events",
+    title: "Nexus events",
     description:
       "Treasure hunts, tech mysteries, talks and workshops. See what is coming up and what you missed.",
     ...collection(events),

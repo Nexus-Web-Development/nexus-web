@@ -1,0 +1,857 @@
+/* Hero: the globe from Home, half off the page like a planet from orbit. */
+
+.nx-ev-sky {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+}
+
+.nx-ev-sky img {
+  position: absolute;
+  top: 50%;
+  right: max(-16vw, -260px);
+  width: clamp(640px, 76vw, 1180px);
+  max-width: none;
+  /* The still has a dark square around the planet. */
+  mask-image: radial-gradient(circle closest-side, #000 86%, transparent 99%);
+  filter: brightness(0.82);
+  transform: translateY(-46%);
+  animation: nx-ev-approach 1.8s var(--ease) backwards;
+}
+
+.nx-ev-sky::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background:
+    linear-gradient(0deg, #000, transparent 20%),
+    linear-gradient(rgba(0, 0, 0, 0.7) 90px, transparent 240px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.75) 22%, transparent 58%);
+}
+
+@keyframes nx-ev-approach {
+  from {
+    opacity: 0;
+    transform: translateY(-42%) scale(0.94);
+  }
+}
+
+/* Small round control used across the page. */
+
+.nx-ev-pill {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 40px;
+  padding: 8px 16px;
+  color: #d2d2da;
+  font-family: inherit;
+  font-size: 13.5px;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--line2);
+  border-radius: 999px;
+  cursor: pointer;
+  transition:
+    color 0.3s,
+    background 0.3s,
+    border-color 0.3s;
+}
+
+.nx-ev-pill.nx-mono,
+.nx-reel-bar .nx-ev-pill {
+  font-family: var(--f-mono);
+  font-size: 11px;
+}
+
+.nx-ev-pill .nx-mono {
+  color: var(--cyan);
+  font-size: 10.5px;
+}
+
+.nx-ev-pill:focus-visible {
+  border-radius: 999px;
+}
+
+.nx-ev-pill:hover {
+  color: var(--text);
+  border-color: rgba(60, 200, 255, 0.6);
+}
+
+.nx-ev-pill[aria-pressed="true"] {
+  color: var(--text);
+  background: rgba(60, 200, 255, 0.12);
+  border-color: var(--cyan);
+}
+
+/* Poster reel */
+
+.nx-reel {
+  padding-top: clamp(56px, 7vw, 96px);
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.nx-reel-view {
+  padding-block: 44px;
+  mask-image: linear-gradient(90deg, transparent, #000 9% 91%, transparent);
+}
+
+.nx-reel-tilt {
+  --tile: clamp(170px, 19vw, 264px);
+
+  display: grid;
+  gap: 18px;
+  transform: rotate(-3deg) scale(1.05);
+}
+
+.nx-reel-row {
+  display: flex;
+  width: max-content;
+  animation: nx-reel 70s linear infinite;
+}
+
+.nx-reel-row.is-reverse {
+  animation-duration: 84s;
+  animation-delay: -31s;
+  animation-direction: reverse;
+}
+
+.nx-reel-view:hover .nx-reel-row,
+.nx-reel-view:focus-within .nx-reel-row,
+.nx-reel.is-paused .nx-reel-row {
+  animation-play-state: paused;
+}
+
+@keyframes nx-reel {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.nx-reel-row li {
+  flex: none;
+  padding-right: 18px;
+}
+
+.nx-reel-tile {
+  display: block;
+  height: var(--tile);
+  padding: 0;
+  overflow: hidden;
+  color: inherit;
+  font: inherit;
+  background: var(--bg2);
+  border: 1px solid var(--line2);
+  border-radius: 10px;
+  cursor: pointer;
+  transition:
+    transform 0.5s var(--ease),
+    border-color 0.4s;
+}
+
+.nx-reel-tile img {
+  width: auto;
+  max-width: calc(var(--tile) * 2.4);
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.55) brightness(0.72);
+  transition: filter 0.5s;
+}
+
+.nx-reel-tile:is(:hover, :focus-visible) {
+  border-color: var(--cyan);
+  transform: translateY(-6px);
+}
+
+.nx-reel-tile:is(:hover, :focus-visible) img {
+  filter: none;
+}
+
+.nx-reel-blank {
+  display: grid;
+  align-content: end;
+  width: calc(var(--tile) * 1.4);
+  height: 100%;
+  padding: 20px;
+  font-size: 1.4rem;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-align: left;
+  background: radial-gradient(circle at 80% 10%, #16324a, transparent 65%);
+}
+
+.nx-reel-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 24px;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 18px;
+  color: var(--dim);
+  border-top: 1px solid var(--line);
+}
+
+/* A whole poster over a blurred copy of itself */
+
+.nx-poster {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--bg0);
+}
+
+.nx-poster img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.nx-poster img:first-child {
+  object-fit: cover;
+  filter: blur(26px) brightness(0.5) saturate(1.2);
+  transform: scale(1.2);
+}
+
+.nx-poster-blank {
+  display: grid;
+  place-items: center;
+  color: rgba(255, 255, 255, 0.16);
+  font-size: 7rem;
+  font-weight: 600;
+  background: radial-gradient(circle at 70% 20%, #16263a, transparent 60%);
+}
+
+/* Upcoming */
+
+.nx-ev-upcoming {
+  background: var(--bg);
+}
+
+.nx-ev-wait {
+  height: 340px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  animation: nx-ev-wait 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes nx-ev-wait {
+  to {
+    opacity: 0.45;
+  }
+}
+
+.nx-deck {
+  display: flex;
+  overflow: hidden;
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.nx-deck-stage {
+  position: relative;
+  display: grid;
+  flex: 1.7;
+  align-items: end;
+  min-width: 0;
+  min-height: 560px;
+  isolation: isolate;
+  animation: nx-ev-in 0.6s var(--ease);
+}
+
+@keyframes nx-ev-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.nx-deck-stage .nx-poster {
+  z-index: -1;
+}
+
+.nx-deck-stage .nx-poster img:last-child {
+  left: auto;
+  width: 50%;
+  object-position: right center;
+  mask-image: linear-gradient(90deg, transparent, #000 40%);
+}
+
+.nx-deck-stage .nx-poster-blank {
+  place-items: start end;
+  padding: 0 32px;
+}
+
+.nx-deck-stage .nx-poster::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background:
+    linear-gradient(0deg, rgba(5, 5, 6, 0.92), transparent 85%),
+    linear-gradient(90deg, rgba(5, 5, 6, 0.85) 30%, transparent 80%);
+}
+
+.nx-deck-body {
+  display: grid;
+  gap: 22px;
+  min-width: 0;
+  padding: clamp(24px, 3.6vw, 52px);
+}
+
+.nx-ev-state {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  color: var(--cyan);
+}
+
+.nx-ev-state i {
+  width: 8px;
+  height: 8px;
+  background: currentColor;
+  border-radius: 50%;
+  box-shadow: 0 0 12px currentColor;
+}
+
+.nx-ev-state .is-live {
+  color: #4ff0a0;
+}
+
+.nx-ev-state .is-over {
+  color: var(--dim);
+  box-shadow: none;
+}
+
+.nx-deck h3 {
+  font-size: clamp(2rem, 4vw, 3.7rem);
+  font-weight: 600;
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+
+.nx-deck-text {
+  max-width: 54ch;
+  color: #c9c9d0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.nx-ev-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 40px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line2);
+}
+
+.nx-ev-facts dt {
+  color: var(--dim);
+  font-size: 10.5px;
+}
+
+.nx-ev-facts dd {
+  overflow-wrap: anywhere;
+}
+
+.nx-count {
+  display: grid;
+  grid-auto-columns: minmax(0, 118px);
+  grid-auto-flow: column;
+  justify-content: start;
+}
+
+.nx-count p {
+  display: grid;
+  gap: 4px;
+}
+
+.nx-count p + p {
+  padding-left: 18px;
+  border-left: 1px solid var(--line2);
+}
+
+.nx-count b {
+  font-size: clamp(1.7rem, 3vw, 2.7rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.nx-count span {
+  color: var(--dim);
+  font-size: 10px;
+}
+
+.nx-deck .nx-actions {
+  align-items: center;
+}
+
+.nx-ev-more {
+  min-height: 44px;
+  padding: 0 10px;
+  align-items: center;
+  font-family: inherit;
+  font-size: 15px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.nx-deck-queue {
+  flex: 1;
+  min-width: 0;
+  border-left: 1px solid var(--line);
+}
+
+.nx-deck-queue > p {
+  padding: 22px 26px;
+  color: var(--dim);
+}
+
+.nx-deck-queue button {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  align-items: baseline;
+  width: 100%;
+  padding: 20px 26px;
+  color: var(--dim);
+  font: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--line);
+  box-shadow: inset 0 0 var(--cyan);
+  cursor: pointer;
+  transition:
+    color 0.3s,
+    background 0.3s,
+    box-shadow 0.3s;
+}
+
+.nx-deck-queue button:hover {
+  color: var(--text);
+}
+
+.nx-deck-queue button[aria-pressed="true"] {
+  color: var(--text);
+  background: rgba(60, 200, 255, 0.07);
+  box-shadow: inset 2px 0 var(--cyan);
+}
+
+.nx-deck-queue [aria-pressed="true"] > .nx-mono {
+  color: var(--cyan);
+}
+
+.nx-deck-queue strong {
+  display: block;
+  font-size: 1.15rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.nx-deck-queue small {
+  display: block;
+  margin-top: 6px;
+  color: var(--dim);
+  font-size: 10.5px;
+}
+
+/* Calendar */
+
+.nx-ev-calendar {
+  background: var(--bg2);
+  border-top: 1px solid var(--line);
+}
+
+.nx-cal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: clamp(36px, 6vw, 96px);
+  align-items: center;
+}
+
+.nx-cal-dial {
+  display: grid;
+  gap: 24px;
+}
+
+.nx-dial {
+  position: relative;
+  width: min(100%, 520px);
+  margin-inline: auto;
+}
+
+.nx-dial svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.nx-dial-ring {
+  fill: none;
+  stroke: var(--line);
+}
+
+.nx-dial-orbit {
+  fill: none;
+  stroke: rgba(60, 200, 255, 0.24);
+  stroke-dasharray: 3 5;
+}
+
+.nx-dial-tick {
+  stroke: var(--line2);
+  stroke-width: 0.8;
+}
+
+.nx-dial-tick.is-major {
+  stroke: rgba(60, 200, 255, 0.5);
+}
+
+.nx-dial-month {
+  cursor: pointer;
+}
+
+.nx-dial-month path {
+  fill: transparent;
+  transition: fill 0.3s;
+}
+
+.nx-dial-month:hover path {
+  fill: rgba(60, 200, 255, 0.08);
+}
+
+.nx-dial-month.is-on path {
+  fill: rgba(60, 200, 255, 0.15);
+}
+
+.nx-dial-month text {
+  fill: var(--faint);
+  font-family: var(--f-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-anchor: middle;
+  text-transform: uppercase;
+  dominant-baseline: middle;
+}
+
+.nx-dial-month.has-events text {
+  fill: var(--text);
+}
+
+.nx-dial-month.is-on text {
+  fill: var(--cyan);
+}
+
+.nx-dial-month circle {
+  fill: var(--line2);
+}
+
+.nx-dial-month.has-events circle {
+  fill: var(--cyan);
+}
+
+.nx-dial-needle {
+  fill: var(--cyan);
+  stroke: var(--cyan);
+  transform-origin: 210px 210px;
+  transition: transform 0.7s var(--ease);
+  pointer-events: none;
+}
+
+.nx-dial-read {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  pointer-events: none;
+}
+
+.nx-dial-read span {
+  color: var(--dim);
+}
+
+.nx-dial-read em,
+.nx-cal-console h3 em {
+  color: var(--cyan);
+  font-family: var(--f-serif);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+.nx-dial-read em {
+  color: var(--text);
+  font-size: clamp(1.7rem, 3.4vw, 2.7rem);
+  line-height: 1.15;
+}
+
+.nx-cal-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+
+.nx-cal-steps > div {
+  display: flex;
+  gap: 6px;
+}
+
+.nx-cal-console {
+  min-width: 0;
+}
+
+.nx-cal-console h3 {
+  padding-bottom: 22px;
+  font-size: clamp(1.9rem, 3.2vw, 3rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  border-bottom: 1px solid var(--line2);
+}
+
+.nx-cal-card {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  gap: 24px;
+  width: 100%;
+  min-height: 176px;
+  padding: 22px 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+
+.nx-cal-card .nx-poster {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  transition: border-color 0.3s;
+}
+
+.nx-cal-card:hover .nx-poster {
+  border-color: var(--cyan);
+}
+
+.nx-cal-card .nx-poster-blank {
+  font-size: 3.6rem;
+}
+
+.nx-cal-text {
+  display: grid;
+  gap: 8px;
+  align-content: center;
+}
+
+.nx-cal-text > .nx-mono:first-child {
+  color: var(--dim);
+  font-size: 10.5px;
+}
+
+.nx-cal-text strong {
+  font-size: clamp(1.2rem, 1.9vw, 1.6rem);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+
+.nx-cal-text > span:not(.nx-mono) {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--dim);
+  font-size: 15px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.nx-cal-open {
+  color: var(--cyan);
+  font-size: 10.5px;
+}
+
+.nx-cal-none {
+  padding: 36px 0;
+  color: var(--dim);
+  border-bottom: 1px solid var(--line);
+}
+
+.nx-cal-nodes {
+  margin-top: 28px;
+}
+
+.nx-cal-nodes p {
+  margin-bottom: 14px;
+  color: var(--dim);
+}
+
+.nx-cal-nodes ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Briefing */
+
+.nx-brief {
+  width: min(1080px, 100% - 2 * var(--gutter));
+  max-width: none;
+  max-height: calc(100dvh - 48px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--text);
+  background: var(--bg2);
+  border: 1px solid var(--line2);
+  border-radius: 14px;
+  animation: nx-ev-open 0.45s var(--ease);
+}
+
+.nx-brief::backdrop {
+  background: rgba(0, 0, 0, 0.82);
+  backdrop-filter: blur(10px);
+}
+
+@keyframes nx-ev-open {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+
+.nx-brief-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
+}
+
+.nx-brief figure {
+  position: relative;
+  min-height: 560px;
+}
+
+.nx-brief-body {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: clamp(22px, 3.4vw, 44px);
+}
+
+.nx-brief-top,
+.nx-brief-foot {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nx-brief-foot {
+  margin-top: auto;
+}
+
+.nx-brief-foot > div {
+  display: flex;
+  gap: 8px;
+}
+
+.nx-brief h2 {
+  font-size: clamp(2rem, 4vw, 3.4rem);
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 900px) {
+  .nx-ev-sky img {
+    top: 0;
+    right: -34vw;
+    width: max(108vw, 480px);
+    transform: translateY(-4%);
+    animation: none;
+  }
+
+  .nx-ev-sky::after {
+    background:
+      linear-gradient(0deg, #000 30%, rgba(0, 0, 0, 0.45) 62%, transparent),
+      linear-gradient(rgba(0, 0, 0, 0.75) 130px, transparent 230px);
+  }
+
+  .nx-deck {
+    flex-direction: column;
+  }
+
+  .nx-deck-stage {
+    min-height: 0;
+    padding-top: 46%;
+  }
+
+  .nx-deck-stage .nx-poster img:last-child {
+    width: 100%;
+    height: 62%;
+    object-position: center top;
+    mask-image: linear-gradient(#000 45%, transparent);
+  }
+
+  .nx-deck-queue {
+    border-left: 0;
+  }
+
+  .nx-cal {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .nx-brief-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nx-brief figure {
+    min-height: 0;
+    aspect-ratio: 4 / 3;
+  }
+}
+
+@media (max-width: 560px) {
+  .nx-cal-card {
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .nx-count p + p {
+    padding-left: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nx-reel-row {
+    animation: none;
+  }
+
+  .nx-reel-view {
+    overflow-x: auto;
+  }
+
+  .nx-reel-row.is-reverse,
+  .nx-reel-row [aria-hidden],
+  .nx-reel-bar button {
+    display: none;
+  }
+
+  .nx-reel-tilt {
+    transform: none;
+  }
+}

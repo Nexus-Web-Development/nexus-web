@@ -57,8 +57,8 @@ Scroll, and a satellite scans Manipal University Jaipur into view. The camera dr
 | Team | Ready | Leadership, crew and the committee constellation |
 | Projects | Ready | What members build, and how to pitch an idea |
 | Contact | Ready | Every club channel, a message form and common questions |
-| About Us | [In progress](https://github.com/Nexus-Web-Development/nexus-web/issues/3) | The club's story |
-| Events | [In progress](https://github.com/Nexus-Web-Development/nexus-web/issues/5) | Upcoming and past events |
+| About Us | Ready | The club's story |
+| Events | Ready | Upcoming events, a poster reel and a year calendar |
 | Editor | Ready | Club members update the site without touching code |
 
 Every page works on phones, by keyboard and with reduced motion. Where 3D is not available, a still image takes its place.

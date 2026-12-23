@@ -14,7 +14,7 @@ import "./about.css";
 
 const established = clubFile.find(([key]) => key === "Established")?.[1];
 
-function AboutSection({ id, title, photos, children }) {
+function AboutSection({ id, index, label, title, photos, children }) {
   return (
     <section
       className={`nx-section about-${id}`}
@@ -22,6 +22,9 @@ function AboutSection({ id, title, photos, children }) {
     >
       <div className="nx-wrap about-layout">
         <div className="about-copy" data-reveal>
+          <p className="nx-kicker nx-mono">
+            <span>{String(index).padStart(2, "0")}</span> {label}
+          </p>
           <h2 id={`about-${id}`}>
             {title}
             <span className="nx-dot" aria-hidden="true">
@@ -62,6 +65,10 @@ export default function AboutPage() {
   const activities = entries.filter(({ kind }) => !kind || kind === "activity");
   const achievements = entries.filter(({ kind }) => kind === "achievement");
   const goals = entries.filter(({ kind }) => kind === "goal");
+  const lists = [activities, achievements, goals];
+  // A section without entries is hidden, so count only the ones before it.
+  const number = (section) =>
+    lists.slice(0, section).filter(({ length }) => length > 0).length + 1;
 
   return (
     <article className="about">
@@ -98,6 +105,8 @@ export default function AboutPage() {
       {activities.length > 0 && (
         <AboutSection
           id="activities"
+          index={number(0)}
+          label="Hardware, signals and puzzles"
           title="What we do"
           photos={
             <img
@@ -126,6 +135,8 @@ export default function AboutPage() {
       {achievements.length > 0 && (
         <AboutSection
           id="achievements"
+          index={number(1)}
+          label="On the record"
           title="Achievements"
           photos={
             <>
@@ -149,6 +160,8 @@ export default function AboutPage() {
       {goals.length > 0 && (
         <AboutSection
           id="goals"
+          index={number(2)}
+          label="Flight plan"
           title="Our goals"
           photos={
             <>
@@ -172,6 +185,8 @@ export default function AboutPage() {
       {ready && (
         <AboutSection
           id="contact"
+          index={number(3)}
+          label="Open channel"
           title="Contact us"
           photos={
             <img
