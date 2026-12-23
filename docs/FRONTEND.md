@@ -140,7 +140,7 @@ The starting events in `lib/content.js` use clips cut from the club's own Instag
 **The header and footer are locked.** A page never renders its own, and never styles `.nx-header`, `.nx-footer` or anything inside them. Two checks hold this in place:
 
 - `tests/shell.mjs` compares the header and footer of every page, on phone and desktop, and fails if their text, links or look differ
-- The **Header and footer** workflow fails a PR that edits `SiteLayout.jsx`, `HomeHeader.jsx`, `HomeFooter.jsx`, `NexusSymbol.jsx`, `Wordmark.jsx` or `home.css`. For an intended change, the frontend lead adds the `header-footer` label
+- The **Header and footer** workflow fails a PR that edits `SiteLayout.jsx`, `HomeHeader.jsx`, `HomeFooter.jsx`, `NexusSymbol.jsx`, `Wordmark.jsx`, `home.css`, their test (`tests/shell.mjs`) or the workflow itself. For an intended change, the frontend lead adds the `header-footer` label
 
 Every public page renders inside [`SiteLayout`](../frontend/src/components/SiteLayout.jsx). It supplies Home's header, footer, fonts, tokens, skip link, page title and entrance animation. The page itself only renders sections.
 

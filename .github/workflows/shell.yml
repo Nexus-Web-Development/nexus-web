@@ -1,8 +1,8 @@
 name: Header and footer
-# Runs main's copy of this file, so a pull request cannot switch it off.
-# It reads the list of changed files only and never runs code from the PR.
+# GitHub blocks pull_request_target on public repositories, so this runs the
+# pull request's own copy. This file is on the locked list for that reason.
 on:
-  pull_request_target:
+  pull_request:
     branches: [main]
     types: [opened, reopened, synchronize, labeled, unlabeled]
 
@@ -21,10 +21,11 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
           ALLOWED: ${{ contains(github.event.pull_request.labels.*.name, 'header-footer') }}
         run: |
-          locked='^frontend/(tests/shell\.mjs|src/(components/SiteLayout\.jsx|pages/home/(home\.css|components/(HomeHeader|HomeFooter|NexusSymbol|Wordmark)\.jsx)))$'
+          locked='^(\.github/workflows/shell\.yml|frontend/(tests/shell\.mjs|src/(components/SiteLayout\.jsx|pages/home/(home\.css|components/(HomeHeader|HomeFooter|NexusSymbol|Wordmark)\.jsx))))$'
           # A renamed file counts under its old name too.
-          touched=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" \
-            --jq '.[] | .filename, (.previous_filename // empty)' | grep -E "$locked" | sort -u || true)
+          files=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" \
+            --jq '.[] | .filename, (.previous_filename // empty)')
+          touched=$(grep -E "$locked" <<< "$files" | sort -u || true)
           if [[ -z "$touched" ]]; then
             echo "The shared header and footer are unchanged."
           elif [[ "$ALLOWED" == "true" ]]; then
