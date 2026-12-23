@@ -115,6 +115,10 @@ The Team page's committee constellation (`pages/team/constellation.js`), Home's 
 
 Home's `Ticker` shows the updates that editors write as plain text. It picks artwork and a link from the words (`looks` in `components/Ticker.jsx`): add a line there, and a 216×144 thumbnail, for a new event.
 
+### Page openings
+
+Every page opens on something that belongs to Nexus, not a stock or space agency photo. Team shows real photos of the committee on a leaning wall (`pages/team/TeamWall.jsx`): replace a file in `pages/team/assets/wall/` to change one, 3:2 and at least 1080 px wide. Contact shows the Nexus sign, a still rendered from the logo's own shapes. Its three sizes are in `pages/contact/assets/`, with a portrait one for phones. A picture in a `backdrop` must be positioned absolutely, or it pushes the readout row down.
+
 ### Building another page
 
 About Us lives in `pages/about/`. In the editor, choose **About Us** to manage **What we do**, **Achievements** and **Our goals**. Each list has its own order. An entry without a `kind` is an activity, so older text entries still appear under **What we do**. A section disappears when its last entry is archived or deleted.

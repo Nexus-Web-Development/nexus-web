@@ -3,28 +3,10 @@ import JumpLink from "../../components/JumpLink.jsx";
 import PageHero, { SectionHead } from "../../components/PageHero.jsx";
 import { entriesOf } from "../../lib/content.js";
 import { usePageContent } from "../../lib/usePageContent.js";
-import satellite from "../home/assets/satellite.webp";
-import earthSmall from "./assets/earth-night-1440.webp";
-import earth from "./assets/earth-night-2880.webp";
 import Committees from "./Committees.jsx";
 import { committees } from "./committees.js";
 import Portrait from "./Portrait.jsx";
-
-function Backdrop() {
-  return (
-    <div className="nx-team-sky" aria-hidden="true">
-      <img
-        className="nx-team-earth"
-        src={earth}
-        srcSet={`${earthSmall} 1440w, ${earth} 2880w`}
-        sizes="(max-width: 900px) 190vh, max(100vw, 160vh)"
-        alt=""
-        fetchpriority="high"
-      />
-      <img className="nx-team-sat" src={satellite} alt="" />
-    </div>
-  );
-}
+import TeamWall from "./TeamWall.jsx";
 
 function Person({ person, index, code }) {
   return (
@@ -99,8 +81,8 @@ export default function TeamPage() {
           "On board",
           `${people.length} people · ${committees.length} committees`,
         ]}
-        backdrop={<Backdrop />}
-        credit="India at night · NASA Black Marble"
+        backdrop={<TeamWall />}
+        credit="The Nexus team at work · MUJ"
       >
         <JumpLink
           className="nx-btn"

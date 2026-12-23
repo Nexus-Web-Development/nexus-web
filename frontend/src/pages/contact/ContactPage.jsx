@@ -4,7 +4,9 @@ import { channelIcons } from "./channelIcons.js";
 import JumpLink from "../../components/JumpLink.jsx";
 import PageHero, { SectionHead } from "../../components/PageHero.jsx";
 import { usePageContent } from "../../lib/usePageContent.js";
-import dsnMadridNight from "../home/assets/orbit/dsn-madrid-night.webp";
+import signSmall from "./assets/sign-1440.webp";
+import sign from "./assets/sign-2560.webp";
+import signTall from "./assets/sign-tall.webp";
 import { links } from "../home/data.js";
 
 const EMAIL = "nexus@muj.manipal.edu";
@@ -163,6 +165,22 @@ function MessageForm() {
   );
 }
 
+/** The Nexus sign, rendered from the logo's own shapes. */
+function Sign() {
+  return (
+    <picture className="contact-sign" aria-hidden="true">
+      <source media="(max-width: 900px)" srcSet={signTall} />
+      <img
+        src={sign}
+        srcSet={`${signSmall} 1440w, ${sign} 2560w`}
+        sizes="100vw"
+        alt=""
+        fetchpriority="high"
+      />
+    </picture>
+  );
+}
+
 export default function ContactPage() {
   const { content } = usePageContent("contact");
   return (
@@ -172,9 +190,8 @@ export default function ContactPage() {
         label="Open channel"
         title={content.title}
         description={content.description}
-        readout={["Ground station", "Listening"]}
-        photo={dsnMadridNight}
-        credit="Deep Space Network, Madrid · NASA/JPL-Caltech"
+        readout={["Channel", "Open"]}
+        backdrop={<Sign />}
       >
         <JumpLink className="nx-btn" to="message">
           Send a message <span aria-hidden="true">→</span>
