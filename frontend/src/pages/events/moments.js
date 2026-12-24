@@ -10,12 +10,14 @@ export function mediaOf({ image, video, photos = [] }) {
 }
 
 const HERO_PANELS = 5;
+const PHONE_PANELS = 3;
 
 /**
  * Panels for the hero, left to right: photos, then the latest clips, then the
- * poster of the next event at the right edge, clear of the title.
+ * poster of the next event at the right edge, clear of the title. Three fill
+ * a phone, so it never downloads the others.
  */
-export function heroPanels(upcoming, past) {
+export function heroPanels(upcoming, past, phone) {
   const filmed = past.filter(({ video }) => video).slice(0, 3);
   const next = upcoming.find(({ image }) => image);
   const main = [
@@ -26,7 +28,11 @@ export function heroPanels(upcoming, past) {
     .flatMap(({ photos, image }) => [...photos.slice(1), image])
     .filter(Boolean)
     .map((src) => ({ src }));
-  return [...photos.slice(0, Math.max(0, HERO_PANELS - main.length)), ...main];
+  const panels = [
+    ...photos.slice(0, Math.max(0, HERO_PANELS - main.length)),
+    ...main,
+  ];
+  return phone ? panels.slice(-PHONE_PANELS) : panels;
 }
 
 const RING_MIN = 10;
@@ -34,14 +40,15 @@ const RING_MAX = 12;
 
 /**
  * Takes one picture from each event in turn, so no event fills the ring.
- * Posters come last because the rest of the page shows them already.
+ * Posters come last because the rest of the page shows them already. Phones
+ * skip a clip whose still image is also in the event's photos.
  */
-export function ringFrames(events) {
+export function ringFrames(events, phone) {
   const sets = events.map((event) => ({
     event,
-    media: mediaOf(event).sort(
-      (a, b) => (a.kind === "Poster") - (b.kind === "Poster"),
-    ),
+    media: mediaOf(event)
+      .filter(({ video }) => !(phone && video && event.photos?.length))
+      .sort((a, b) => (a.kind === "Poster") - (b.kind === "Poster")),
   }));
   const frames = [];
   for (let turn = 0; frames.length < RING_MAX; turn++) {

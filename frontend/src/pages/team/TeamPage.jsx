@@ -151,6 +151,9 @@ export default function TeamPage() {
         </section>
       )}
 
+      {/* Holds the space, so nothing jumps when the content arrives. */}
+      {!ready && <div className="nx-page-wait" />}
+
       <Committees index={number(3)} people={people} />
 
       {people.some(({ placeholder }) => placeholder) && (

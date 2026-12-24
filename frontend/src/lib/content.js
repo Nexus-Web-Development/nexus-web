@@ -1,4 +1,5 @@
-import { imageUrl, mediaUrl, pageUrl } from "./api.js";
+import { fetchPage, imageUrl, mediaUrl } from "./api.js";
+import escapeRoomPhone from "../pages/events/assets/escape-room-phone.webp";
 import escapeRoom from "../pages/events/assets/escape-room.webp";
 import amongUs from "../pages/home/assets/events/among-us.webp";
 import designAThon from "../pages/home/assets/events/design-a-thon.webp";
@@ -273,14 +274,36 @@ export function entriesOf({ items, images = [], details = [] }) {
   }));
 }
 
+/** The same event with a lighter copy of a large built-in poster. */
+export const forPhone = (event) =>
+  event.image === escapeRoom ? { ...event, image: escapeRoomPhone } : event;
+
+const saved = (page) => "nexus-page-" + page;
+
+/** What the API answered on the last visit, so the page can open with it. */
+export function rememberedContent(page) {
+  try {
+    const content = JSON.parse(localStorage.getItem(saved(page)));
+    return Array.isArray(content?.items) ? withStarter(page, content) : null;
+  } catch {
+    return null; // Storage is blocked or holds something else.
+  }
+}
+
 export async function getPageContent(page) {
   if (!fallbackContent[page]) throw new Error(`Unknown page: ${page}`);
 
   try {
-    const response = await fetch(pageUrl(page), { cache: "no-store" });
-    if (!response.ok) return null;
+    const response = await fetchPage(page);
+    if (!response?.ok) return null;
     const content = await response.json();
     if (!Array.isArray(content.items)) return null;
+    try {
+      // The answer itself: built-in images change address with each release.
+      localStorage.setItem(saved(page), JSON.stringify(content));
+    } catch {
+      // Storage is full or blocked. The page only opens slower next time.
+    }
     return withStarter(page, content);
   } catch {
     return null;

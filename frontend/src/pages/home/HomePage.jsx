@@ -7,11 +7,13 @@ import "@fontsource-variable/jetbrains-mono";
 import "@fontsource/instrument-serif/400.css";
 import "@fontsource/instrument-serif/400-italic.css";
 import "./home.css";
+import { usePhone } from "../../lib/phone.js";
 import { usePageContent } from "../../lib/usePageContent.js";
 import earthLimb from "./assets/earth-limb.webp";
 import earthStill from "./assets/earth/hero-still.webp";
 import GroundStation from "./components/GroundStation.jsx";
 import HomeHeader from "./components/HomeHeader.jsx";
+import satellitePhone from "./assets/satellite-phone.webp";
 import satellite from "./assets/satellite.webp";
 import EarthHorizon from "./components/EarthHorizon.jsx";
 import LogoMatrix from "./components/LogoMatrix.jsx";
@@ -49,6 +51,7 @@ const SAT_TAGS = [
 ];
 
 function Satellite() {
+  const render = usePhone() ? satellitePhone : satellite;
   const ref = useRef(null);
 
   // Hovering the craft tilts it toward the pointer in 3D; leaving eases back.
@@ -94,10 +97,10 @@ function Satellite() {
     <figure className="nx-sat" ref={ref} aria-hidden="true">
       <div className="nx-sat-tilt">
         <div className="nx-sat-float">
-          <img src={satellite} alt="" decoding="async" fetchpriority="high" />
+          <img src={render} alt="" decoding="async" fetchpriority="high" />
           <span
             className="nx-sat-glint"
-            style={{ "--sat": `url(${satellite})` }}
+            style={{ "--sat": `url(${render})` }}
           />
           <svg className="nx-sat-lines" viewBox={`0 0 ${SAT_W} ${SAT_H}`}>
             {SAT_TAGS.map(({ at, elbow, end, label }, i) => (

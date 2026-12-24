@@ -1,8 +1,10 @@
 import { Link } from "react-router-dom";
 import PageHero from "../../components/PageHero.jsx";
 import { entriesOf } from "../../lib/content.js";
+import { usePhone } from "../../lib/phone.js";
 import { usePageContent } from "../../lib/usePageContent.js";
 import { clubFile } from "../home/data.js";
+import deskPhone from "./assets/nexus-desk-phone.webp";
 import desk from "./assets/nexus-desk.webp";
 import organisers from "./assets/organisers.webp";
 import crowd from "./assets/crowd.webp";
@@ -60,7 +62,8 @@ function Highlights({ entries }) {
 }
 
 export default function AboutPage() {
-  const { content, ready } = usePageContent("about");
+  const { content, ready } = usePageContent("about", 400);
+  const phone = usePhone();
   const entries = ready ? entriesOf(content) : [];
   const activities = entries.filter(({ kind }) => !kind || kind === "activity");
   const achievements = entries.filter(({ kind }) => kind === "achievement");
@@ -92,7 +95,7 @@ export default function AboutPage() {
             </span>
           </a>,
         ]}
-        photo={desk}
+        photo={phone ? deskPhone : desk}
       >
         <Link className="nx-btn" to="/projects">
           Explore projects <span aria-hidden="true">→</span>
@@ -101,6 +104,9 @@ export default function AboutPage() {
           Meet the team
         </Link>
       </PageHero>
+
+      {/* Holds the space, so nothing jumps when the content arrives. */}
+      {!ready && <div className="nx-page-wait" />}
 
       {activities.length > 0 && (
         <AboutSection

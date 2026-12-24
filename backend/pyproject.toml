@@ -8,6 +8,7 @@ dependencies = [
     "fastapi>=0.168.0",
     "google-auth>=2.63.5",
     "pillow>=13.0.0",
+    "psycopg-pool>=3.3.0",
     "psycopg[binary]>=3.3.10",
     "pydantic>=2.14.4",
     "python-dotenv>=1.2.4",

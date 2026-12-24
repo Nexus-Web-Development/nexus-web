@@ -1,6 +1,8 @@
+import atexit
 import hashlib
 import os
 import secrets
+from functools import cache
 from typing import Annotated, Literal
 
 import psycopg
@@ -10,16 +12,41 @@ from google.auth.exceptions import GoogleAuthError
 from google.auth.transport.requests import Request as GoogleRequest
 from google.oauth2 import id_token
 from psycopg.rows import dict_row
+from psycopg_pool import ConnectionPool
 from pydantic import BaseModel, EmailStr, Field
 
 router = APIRouter(prefix="/api/admin")
 LOGIN_LIMIT = 10
 
 
+@cache
+def pool():
+    """Connecting takes longer than any query, so requests share connections.
+
+    None is kept when the site is quiet, which lets the database sleep. The
+    check replaces a connection that the database closed in the meantime.
+    """
+    shared = ConnectionPool(
+        os.environ["DATABASE_URL"],
+        # Prepared statements can fail behind a connection pooler.
+        kwargs={
+            "row_factory": dict_row,
+            "connect_timeout": 5,
+            "prepare_threshold": None,
+        },
+        min_size=0,
+        max_size=10,
+        max_idle=240,
+        timeout=10,
+        check=ConnectionPool.check_connection,
+        open=True,
+    )
+    atexit.register(shared.close)
+    return shared
+
+
 def database():
-    with psycopg.connect(
-        os.environ["DATABASE_URL"], row_factory=dict_row, connect_timeout=5
-    ) as conn:
+    with pool().connection() as conn:
         yield conn
 
 

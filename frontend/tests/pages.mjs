@@ -84,6 +84,34 @@ try {
     }
   await checkShell(page, root, ["about", "team", "events", "projects"]);
 
+  // Phones get pictures. A clip loads only when the visitor chooses it.
+  const pocket = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  const phone = await pocket.newPage();
+  const clips = [];
+  phone.on("request", (request) => {
+    if (request.resourceType() === "media") clips.push(request.url());
+  });
+  await phone.goto(root + "events");
+  await expect(phone.locator(".nx-ev-wall img")).toHaveCount(3);
+  await phone.locator("#moments").scrollIntoViewIfNeeded();
+  await phone.locator("#path").scrollIntoViewIfNeeded();
+  await expect(phone.locator("video")).toHaveCount(0);
+  const padlock = await phone.locator(".nx-padlock-icon").boundingBox();
+  expect([padlock.width, padlock.height]).toEqual([32, 36]);
+  await phone.goto(root + "events?event=among-us-coded-chaos");
+  const strip = phone.locator(".nx-brief-strip");
+  await expect(strip).toBeVisible();
+  await expect(phone.locator("dialog video")).toHaveCount(0);
+  expect(clips).toEqual([]);
+  await strip.getByRole("button", { name: /^Clip/ }).click();
+  await expect(phone.locator("dialog video")).toHaveCount(1);
+  await expect.poll(() => clips.length).toBeGreaterThan(0);
+  await pocket.close();
+
   // Without a graphics card, Home keeps its still images and never freezes.
   const slow = await chromium.launch({
     channel: process.env.CI ? undefined : "chrome",
